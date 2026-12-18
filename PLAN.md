@@ -124,7 +124,7 @@ Priority order if time runs short: demo mode → approver view → impact dashbo
 | # | Milestone | Done when |
 |---|---|---|
 | 1 | **Scaffold** ✅ | Next.js + Tailwind + tokens + lint + Prettier; home page shell; module routes. Vercel hookup pending (needs repo owner) |
-| 2 | **Design system + home** | Header, campus toggle, cards, chips, sheet, cart drawer; Swiggy-like home with Campus hub |
+| 2 | **Design system + home** ✅ | Header, campus toggle, cards, chips, sheet, cart drawer; Swiggy-like home with Campus hub |
 | 3 | **Mock data** | Restaurants, menus, Instamart, kits, one campus; typed loaders |
 | 4 | **Fest Desk** | Wizard, fit-my-budget, budget meter, approval flow + approver view, waves map, invoice PDF |
 | 5 | **Treat Planner** | Setup, ranked matches, slider, heatmap, vote page with QR, booking + split |

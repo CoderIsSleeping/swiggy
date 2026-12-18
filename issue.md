@@ -21,6 +21,24 @@ Copy this block to the top of the log:
 
 ## Log
 
+### ISSUE-004: Category row snapped past the left edge
+- **Date:** 2026-12-18
+- **Area:** ui
+- **Status:** fixed
+- **Symptom:** on the home page, the first food category sat a few pixels left of the section title instead of lining up with it.
+- **Cause:** the row uses scroll snapping with side padding. Without matching scroll padding, the browser snaps the first item to the very edge of the scroll area, ignoring the padding.
+- **Fix:** added `scroll-px-4 sm:scroll-px-6` to `components/ui/scroll-row.tsx`, the same values as the padding.
+- **Lesson:** whenever a snap-scroll row has padding, give it the same scroll padding.
+
+### ISSUE-003: Cart drawer looked stuck open while testing
+- **Date:** 2026-12-18
+- **Area:** ui
+- **Status:** worked around (not a bug in the app)
+- **Symptom:** during automated testing, pressing Escape did not seem to close the cart drawer, and the Campus switch did not swap the page content.
+- **Cause:** the test browser pane was hidden, so the browser ran zero animation frames. The drawer's state had already changed to "closed"; it was waiting for its closing animation to run.
+- **Fix:** no code change needed for that. We confirmed it by checking the drawer's `data-state` and by taking screenshots, which make the pane render. Also added `MotionProvider` so JavaScript animations follow the "reduce motion" setting.
+- **Lesson:** if an animated element seems stuck during automated tests, check whether animation frames are running before debugging the component.
+
 ### ISSUE-002: Prettier sorted our custom Tailwind classes wrongly
 - **Date:** 2026-12-18
 - **Area:** build

@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
+import { CartDrawer } from "@/components/cart/cart-drawer";
+import { StoreHydrator } from "@/components/providers/store-hydrator";
+import { MotionProvider } from "@/components/providers/motion-provider";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -26,11 +29,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${jakarta.variable} h-full`}>
       <body className="flex min-h-full flex-col font-sans">
-        <SiteHeader />
-        <main className="flex-1">{children}</main>
-        <footer className="border-t border-line py-6 text-center text-xs text-ink-faint">
-          Hackathon prototype. All restaurants, prices and numbers are mock data.
-        </footer>
+        <MotionProvider>
+          <StoreHydrator />
+          <SiteHeader />
+          <main className="flex-1">{children}</main>
+          <CartDrawer />
+          <footer className="border-t border-line py-6 text-center text-xs text-ink-faint">
+            Hackathon prototype. All restaurants, prices and numbers are mock data.
+          </footer>
+        </MotionProvider>
       </body>
     </html>
   );

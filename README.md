@@ -22,9 +22,10 @@ A Swiggy Hackathon prototype: a student layer on Swiggy, Dineout and Instamart w
 
 | Milestone | State |
 |---|---|
-| 1. Scaffold | Done |
-| 2. Design system + home | Next |
-| 3 to 9 | See [PLAN.md](PLAN.md) |
+| 1. Scaffold | Done ([notes](milestones/milestone1.md)) |
+| 2. Design system + home | Done ([notes](milestones/milestone2.md)) |
+| 3. Mock data | Next |
+| 4 to 9 | See [PLAN.md](PLAN.md) |
 
 ## Running locally
 
