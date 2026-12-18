@@ -48,6 +48,10 @@ export const getMenuSections = (restaurantId: string) => {
 
 export const getAllMenuItems = (): MenuItem[] => MENU_ITEMS;
 
+const menuItemById = new Map(MENU_ITEMS.map((item) => [item.id, item]));
+
+export const getMenuItemById = (id: string): MenuItem | undefined => menuItemById.get(id);
+
 export const getBestsellers = (limit = 6): MenuItem[] =>
   MENU_ITEMS.filter((item) => item.isBestseller && item.category !== "Bulk")
     .toSorted((a, b) => a.price - b.price)

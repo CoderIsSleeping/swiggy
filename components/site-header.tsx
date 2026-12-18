@@ -9,7 +9,7 @@ const NAV_ITEMS = [
 ];
 
 export const SiteHeader = () => (
-  <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur">
+  <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur print:hidden">
     <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:h-20 sm:gap-4 sm:px-6">
       <Link href="/" className="flex items-center gap-2" aria-label="Swiggy Campus home">
         <span className="grid size-9 place-items-center rounded-xl bg-brand text-white shadow-card">

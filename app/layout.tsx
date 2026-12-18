@@ -34,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SiteHeader />
           <main className="flex-1">{children}</main>
           <CartDrawer />
-          <footer className="border-t border-line py-6 text-center text-xs text-ink-faint">
+          <footer className="border-t border-line py-6 text-center text-xs text-ink-faint print:hidden">
             Hackathon prototype. All restaurants, prices and numbers are mock data.
           </footer>
         </MotionProvider>
