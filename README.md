@@ -16,6 +16,7 @@ A Swiggy Hackathon prototype: a student layer on Swiggy, Dineout and Instamart w
 | [solution.md](solution.md) | The proposed solution and how it solves each problem |
 | [PLAN.md](PLAN.md) | Architecture, tech stack, milestones |
 | [issue.md](issue.md) | Problems we hit during development and how we fixed them |
+| [milestones/](milestones/) | One file per milestone: what we built, how we checked it |
 
 ## Status
 
