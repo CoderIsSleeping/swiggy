@@ -21,6 +21,33 @@ Copy this block to the top of the log:
 
 ## Log
 
+### ISSUE-007: "URL data outside of Suspense" warning on restaurant pages
+- **Date:** 2026-12-18
+- **Area:** build
+- **Status:** fixed
+- **Symptom:** the browser console showed `Route "/restaurant/[slug]": Next.js encountered URL data during prerendering or a navigation`.
+- **Cause:** Next.js 16.3+ shares one prefetched page shell across all links to a route, so navigation feels instant. Our page read `params` (the slug) at the top level, which ties the shell to one restaurant.
+- **Fix:** the page now renders the back link instantly and reads the slug inside a `<Suspense>` boundary (`RestaurantDetails`), with a skeleton as the fallback. See `app/restaurant/[slug]/page.tsx`.
+- **Lesson:** in this Next.js version, never `await params` at the top of a page; pass the promise to a child inside `<Suspense>`. Docs: `node_modules/next/dist/docs/messages/instant-shell-url-data.md`.
+
+### ISSUE-006: Tests caught a pure-veg restaurant selling chicken
+- **Date:** 2026-12-18
+- **Area:** other (data)
+- **Status:** fixed
+- **Symptom:** the new test "keeps pure-veg restaurants free of non-veg dishes" failed for Green Bowl.
+- **Cause:** Green Bowl was flagged `pureVeg: true` but its menu has a Grilled Chicken Salad.
+- **Fix:** set Green Bowl to `pureVeg: false` (a healthy-food place can serve chicken).
+- **Lesson:** hand-written mock data drifts; data tests are cheap and catch exactly this kind of mistake before a judge sees a chicken salad under a "Pure veg" filter.
+
+### ISSUE-005: Vitest would not install
+- **Date:** 2026-12-18
+- **Area:** build
+- **Status:** fixed
+- **Symptom:** `npm install -D vitest` failed with `ERESOLVE could not resolve`.
+- **Cause:** Vitest 5 wants `@types/node` 22 or newer; the Next.js starter had installed `@types/node` 20.
+- **Fix:** installed `@types/node@^22` together with Vitest (we run Node 22 anyway). Also renamed the config to `vitest.config.mts` to silence a Vite ESM warning.
+- **Lesson:** read the `peerOptional` line in an ERESOLVE error; it names the exact version needed.
+
 ### ISSUE-004: Category row snapped past the left edge
 - **Date:** 2026-12-18
 - **Area:** ui
