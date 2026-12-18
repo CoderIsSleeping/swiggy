@@ -14,8 +14,8 @@
 
 | Layer | Choice | Why |
 |---|---|---|
-| Framework | **Next.js 15 (App Router) + TypeScript** | Routing, API routes for the AI call, one-click Vercel deploy |
-| Styling | **Tailwind CSS** with design tokens | Fast to match Swiggy's look; tokens keep colors consistent |
+| Framework | **Next.js 16 (App Router, Cache Components) + TypeScript + React 19** | Routing, API routes for the AI call, one-click Vercel deploy |
+| Styling | **Tailwind CSS v4** with design tokens in `app/globals.css` | Fast to match Swiggy's look; tokens keep colors consistent |
 | Motion | **Motion (Framer Motion)** + a little **GSAP** for the hero and rider map | Layout animations, shared-element transitions, spring physics |
 | State | **Zustand** (persisted to localStorage) | Cart, events, treats survive refresh during the demo |
 | UI primitives | **Radix UI** (dialog, sheet, slider, tabs) | Accessible building blocks, we style them |
@@ -123,7 +123,7 @@ Priority order if time runs short: demo mode → approver view → impact dashbo
 
 | # | Milestone | Done when |
 |---|---|---|
-| 1 | **Scaffold** | Next.js + Tailwind + tokens + lint; Vercel preview deploys; home page shell |
+| 1 | **Scaffold** ✅ | Next.js + Tailwind + tokens + lint + Prettier; home page shell; module routes. Vercel hookup pending (needs repo owner) |
 | 2 | **Design system + home** | Header, campus toggle, cards, chips, sheet, cart drawer; Swiggy-like home with Campus hub |
 | 3 | **Mock data** | Restaurants, menus, Instamart, kits, one campus; typed loaders |
 | 4 | **Fest Desk** | Wizard, fit-my-budget, budget meter, approval flow + approver view, waves map, invoice PDF |

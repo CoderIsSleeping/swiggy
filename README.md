@@ -19,13 +19,38 @@ A Swiggy Hackathon prototype: a student layer on Swiggy, Dineout and Instamart w
 
 ## Status
 
-Planning done. App scaffold is the next step (see [PLAN.md](PLAN.md), Milestone 1).
+| Milestone | State |
+|---|---|
+| 1. Scaffold | Done |
+| 2. Design system + home | Next |
+| 3 to 9 | See [PLAN.md](PLAN.md) |
 
 ## Running locally
 
-_Filled in once the app is scaffolded._
+Needs Node.js 20.9 or newer.
 
 ```bash
 npm install
-npm run dev
+npm run dev        # http://localhost:3000
+```
+
+Other scripts:
+
+| Script | What it does |
+|---|---|
+| `npm run build` | Production build |
+| `npm run check` | ESLint + TypeScript |
+| `npm run format` | Prettier (also sorts Tailwind classes) |
+
+## Tech
+
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Motion, Zustand, Lucide icons.
+
+## Project layout
+
+```
+app/            routes: / (home), /fest, /treat, /scene
+components/     shared UI (header, home sections, placeholders)
+lib/            helpers and module config
+app/globals.css design tokens (colors, radius, shadows)
 ```
