@@ -21,6 +21,24 @@ Copy this block to the top of the log:
 
 ## Log
 
+### ISSUE-030: Treat Planner banner hid the top of the setup form
+- **Date:** 2026-12-19
+- **Area:** treat-planner
+- **Status:** fixed
+- **Symptom:** On the deployed site the white setup card under "Throw the treat." had no visible top edge; the purple banner seemed to cut into it.
+- **Cause:** The card is pulled up over the banner with `-mt-8`, but the banner is `position: relative` and the card's wrapper was not. Positioned elements paint above non-positioned ones, so the banner covered the card. The dark "Live preview" card is sticky (positioned), which is why it looked fine.
+- **Fix:** Added `relative` to the form wrapper, and to the same overlap on the Fest Desk landing so it doesn't depend on its entrance animation.
+- **Lesson:** Anything that overlaps a positioned neighbour with a negative margin needs `relative` (or a z-index) itself.
+
+### ISSUE-029: The demo caption bar covered what each step was pointing at
+- **Date:** 2026-12-19
+- **Area:** ui
+- **Status:** fixed
+- **Symptom:** On a laptop screen (about 650 px of page height) the caption bar took a third of the screen and sat on top of the spotlighted card (approval checks, budget meter, vote panel). On auto-play the Scene-to-Plate step could move on before Gemini answered, so it showed only the search box.
+- **Cause:** The bar stacked label, title, caption and a row of buttons (about 210 px). The spotlight scrolled targets to just under the header, ignoring the bar. Auto-play counted 9 s from the moment the step opened.
+- **Fix:** A compact bar (about 110 px): title and caption beside icon buttons, caption capped at two lines, plus a minimise button that shrinks it to a small "4 / 12 · Next" pill. Targets are scrolled into the gap between header and bar, centred when they fit. Auto-play counts from when the step's element appears (waits up to 15 s). Checked at 1536×650 and 390×844; with the AI answer delayed 7 s, step 11 waited for it and then stayed 9 s.
+- **Lesson:** Test the presenting view at the real screen size of the laptop that will present, not a tall monitor.
+
 ### ISSUE-028: Dish names in the fest order were cut to one letter on phones
 - **Date:** 2026-12-19
 - **Area:** fest-desk

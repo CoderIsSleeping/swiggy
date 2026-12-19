@@ -73,7 +73,7 @@ export const FestHome = () => {
       </section>
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <ol className="-mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="relative -mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map(({ icon: Icon, title, detail }, index) => (
             <motion.li
               key={title}

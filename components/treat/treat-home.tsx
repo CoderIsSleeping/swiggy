@@ -101,7 +101,7 @@ export const TreatHome = () => {
         </div>
       </section>
 
-      <div className="mx-auto -mt-8 grid max-w-6xl grid-cols-1 items-start gap-6 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="relative mx-auto -mt-8 grid max-w-6xl grid-cols-1 items-start gap-6 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <section className="space-y-6 rounded-3xl bg-surface p-5 shadow-card ring-1 ring-line sm:p-7">
           <div>
             <p className="mb-2 text-sm font-bold">What&apos;s the occasion?</p>
