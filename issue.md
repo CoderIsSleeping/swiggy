@@ -21,6 +21,24 @@ Copy this block to the top of the log:
 
 ## Log
 
+### ISSUE-028: Dish names in the fest order were cut to one letter on phones
+- **Date:** 2026-12-19
+- **Area:** fest-desk
+- **Status:** fixed
+- **Symptom:** On a 390 px phone the fest menu read "M… / Mom…", "S… / Udup…". Found while reviewing the deck screenshots.
+- **Cause:** Each order line put the emoji, name, quantity stepper, price and delete button on one row; the stepper and price took all the space, so the name truncated to nothing.
+- **Fix:** On small screens the stepper and price drop to a second line under the name (`flex-wrap`, `sm:flex-nowrap`). Desktop is unchanged.
+- **Lesson:** Look at real phone screenshots of every list, not just a quick check that the page doesn't overflow.
+
+### ISSUE-027: Playwright video recording wanted its own ffmpeg download
+- **Date:** 2026-12-19
+- **Area:** build
+- **Status:** worked around
+- **Symptom:** `npm run deck` captured the screenshots, then stopped: "Executable doesn't exist at …\ms-playwright\ffmpeg-1013\ffmpeg-win64.exe. Please run npx playwright install ffmpeg."
+- **Cause:** `recordVideo` needs a Playwright-specific ffmpeg build that `playwright-core` does not include.
+- **Fix:** The script records with Chrome's own screencast (`Page.startScreencast` over CDP) and pipes the JPEG frames into the ffmpeg from `ffmpeg-static`, repeating the last frame on a 25 fps clock so the video runs in real time. One less thing for teammates to install, and the output is MP4 straight away.
+- **Lesson:** Check what a tool downloads on first use before relying on it in a script other people will run.
+
 ### ISSUE-026: The demo fest event showed a skeleton first, so it was slow to paint
 - **Date:** 2026-12-19
 - **Area:** fest-desk

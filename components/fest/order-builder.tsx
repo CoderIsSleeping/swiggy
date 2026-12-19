@@ -158,12 +158,12 @@ export const OrderBuilder = ({ event, bill, isEditable }: OrderBuilderProps) => 
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ duration: 0.25 }}
-                className="flex items-center gap-3 py-3"
+                className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 sm:flex-nowrap"
               >
                 <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-surface-warm text-2xl">
                   {line.item.emoji}
                 </span>
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 basis-[calc(100%-3.75rem)] sm:basis-auto">
                   <p className="flex items-center gap-1.5 text-sm font-bold">
                     <VegMark veg={line.item.veg} />
                     <span className="truncate">{line.item.name}</span>
@@ -173,21 +173,24 @@ export const OrderBuilder = ({ event, bill, isEditable }: OrderBuilderProps) => 
                     {line.discount > 0 && ` · ${line.restaurant.bulk?.bulkDiscount}% bulk off`}
                   </p>
                 </div>
-                {isEditable ? (
-                  <QuantityStepper
-                    value={line.quantity}
-                    onChange={(quantity) => changeQuantity(line.item.id, quantity)}
-                    step={line.item.serves > 1 ? 1 : 10}
-                    label={line.item.name}
-                  />
-                ) : (
-                  <span className="text-sm font-bold text-ink-muted tabular-nums">
-                    × {line.quantity}
+                {/* On phones the controls drop under the name, so names are not cut to one letter. */}
+                <div className="ml-15 flex flex-1 items-center justify-between gap-3 sm:ml-0 sm:flex-none">
+                  {isEditable ? (
+                    <QuantityStepper
+                      value={line.quantity}
+                      onChange={(quantity) => changeQuantity(line.item.id, quantity)}
+                      step={line.item.serves > 1 ? 1 : 10}
+                      label={line.item.name}
+                    />
+                  ) : (
+                    <span className="text-sm font-bold text-ink-muted tabular-nums">
+                      × {line.quantity}
+                    </span>
+                  )}
+                  <span className="w-20 text-right text-sm font-extrabold tabular-nums">
+                    {formatRupees(line.gross - line.discount)}
                   </span>
-                )}
-                <span className="w-20 text-right text-sm font-extrabold tabular-nums">
-                  {formatRupees(line.gross - line.discount)}
-                </span>
+                </div>
                 {isEditable && (
                   <button
                     type="button"

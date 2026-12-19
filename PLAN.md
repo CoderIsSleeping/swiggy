@@ -131,7 +131,7 @@ Priority order if time runs short: demo mode → approver view → impact dashbo
 | 6 | **Scene-to-Plate** ✅ | Search UI, API route with Gemini, offline fallback, kits to cart, voice search |
 | 7 | **Winning layer** ✅ | Guided demo mode, impact dashboard, campus pulse, PWA |
 | 8 | **Polish + QA** ✅ | Mobile pass, reduced motion, Lighthouse > 90, no console errors, demo rehearsed 3× |
-| 9 | **Deck support** | Screenshots and short screen recordings in `docs/` for the PPT |
+| 9 | **Deck support** ✅ | Screenshots and short screen recordings in `docs/` for the PPT |
 
 ## 9. Git workflow
 
