@@ -16,6 +16,9 @@ const SPOTLIGHT_POLL_MS = 150;
 /** Covers a live Gemini answer; the API itself falls back to offline matching after 6 s. */
 const SPOTLIGHT_GIVE_UP_MS = 7000;
 const ACTIVE_ATTRIBUTE = "data-demo-active";
+/** If a step's page has not opened by then, push again; later, load it the hard way. */
+const NAVIGATION_RETRY_MS = 1200;
+const HARD_NAVIGATION_AFTER_MS = 3000;
 /** Breathing room around the spotlight outline. */
 const SCROLL_MARGIN = 16;
 const FALLBACK_HEADER_HEIGHT = 80;
@@ -65,7 +68,7 @@ export const DemoBar = () => {
   const step = DEMO_STEPS[stepIndex];
   const isLast = stepIndex === DEMO_STEPS.length - 1;
   const isOn = isHydrated && isActive;
-  const isStepReady = !step.target || settledStep === stepIndex;
+  const isStepReady = settledStep === stepIndex;
 
   // Open the step's page, then spotlight its element once the page has rendered it.
   useEffect(() => {
@@ -73,30 +76,48 @@ export const DemoBar = () => {
     step.prepare?.();
 
     const stepUrl = new URL(step.path, window.location.origin);
-    if (window.location.pathname + window.location.search !== stepUrl.pathname + stepUrl.search) {
-      router.push(step.path);
-    }
-
-    const { target } = step;
-    if (!target) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
+    const isOnStepUrl = () =>
+      window.location.pathname + window.location.search === stepUrl.pathname + stepUrl.search;
+    const isOnStepPage = () => window.location.pathname === stepUrl.pathname;
+    if (!isOnStepUrl()) router.push(step.path);
 
     let spotlighted: HTMLElement | undefined;
-    const startedAt = Date.now();
+    let lastPushAt = Date.now();
+    const startedAt = lastPushAt;
+    const settle = () => {
+      clearInterval(timer);
+      setSettledStep(stepIndex);
+    };
     const timer = setInterval(() => {
-      const isOnStepPage = window.location.pathname === stepUrl.pathname;
-      const element = isOnStepPage ? findVisible(target) : undefined;
+      const now = Date.now();
+      // The App Router sometimes drops a push made while another update is in flight, leaving
+      // the demo on the old page (ISSUE-032). Push again, then fall back to a full page load;
+      // the demo's place is kept in sessionStorage, so it resumes on the same step.
+      if (!isOnStepPage()) {
+        if (now - startedAt > HARD_NAVIGATION_AFTER_MS) {
+          clearInterval(timer);
+          window.location.assign(step.path);
+        } else if (now - lastPushAt > NAVIGATION_RETRY_MS) {
+          lastPushAt = now;
+          router.push(step.path);
+        }
+        return;
+      }
+
+      if (!step.target) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        settle();
+        return;
+      }
+
+      const element = findVisible(step.target);
       if (element) {
-        clearInterval(timer);
         spotlighted = element;
         element.setAttribute(ACTIVE_ATTRIBUTE, "");
         scrollIntoView(element, cardRef.current);
-        setSettledStep(stepIndex);
-      } else if (Date.now() - startedAt > SPOTLIGHT_GIVE_UP_MS) {
-        clearInterval(timer);
-        setSettledStep(stepIndex);
+        settle();
+      } else if (now - startedAt > SPOTLIGHT_GIVE_UP_MS) {
+        settle();
       }
     }, SPOTLIGHT_POLL_MS);
 

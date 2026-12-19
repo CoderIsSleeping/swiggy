@@ -21,6 +21,15 @@ Copy this block to the top of the log:
 
 ## Log
 
+### ISSUE-032: Demo sometimes stayed on the old page for 10 seconds
+- **Date:** 2026-12-20
+- **Area:** ui
+- **Status:** fixed
+- **Symptom:** On the deployed site, about one run in three, steps 3 and 4 of the auto demo took 10 s each and showed the home page instead of the fest order.
+- **Cause:** Traced with Playwright every 250 ms: the step number changed but `location.pathname` stayed `/` and no request was sent. The App Router silently dropped the `router.push`, so the demo waited the full 7 s for a card that was never going to appear. Never seen locally, where navigations are instant.
+- **Fix:** While a step's page has not opened, the demo pushes again every 1.2 s and after 3 s loads the page normally (the demo's place is in sessionStorage, so it carries on). Steps without a spotlight now also wait for their page before the 3 s count starts.
+- **Lesson:** Never assume a client-side navigation happened; check the URL and have a fallback.
+
 ### ISSUE-031: "Auto demo doesn't work": it started paused and was slow
 - **Date:** 2026-12-19
 - **Area:** ui
