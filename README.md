@@ -26,8 +26,9 @@ A Swiggy Hackathon prototype: a student layer on Swiggy, Dineout and Instamart w
 | 2. Design system + home | Done ([notes](milestones/milestone2.md)) |
 | 3. Mock data + restaurant pages | Done ([notes](milestones/milestone3.md)) |
 | 4. Fest Desk | Done ([notes](milestones/milestone4.md)) |
-| 5. Treat Planner | Next |
-| 6 to 9 | See [PLAN.md](PLAN.md) |
+| 5. Treat Planner | Done ([notes](milestones/milestone5.md)) |
+| 6. Scene-to-Plate | Next |
+| 7 to 9 | See [PLAN.md](PLAN.md) |
 
 ## Running locally
 

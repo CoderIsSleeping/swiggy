@@ -127,7 +127,7 @@ Priority order if time runs short: demo mode → approver view → impact dashbo
 | 2 | **Design system + home** ✅ | Header, campus toggle, cards, chips, sheet, cart drawer; Swiggy-like home with Campus hub |
 | 3 | **Mock data** ✅ | Restaurants, menus, Instamart, kits, one campus; typed loaders |
 | 4 | **Fest Desk** ✅ | Wizard, fit-my-budget, budget meter, approval flow + approver view, waves map, invoice (print to PDF) |
-| 5 | **Treat Planner** | Setup, ranked matches, slider, heatmap, vote page with QR, booking + split |
+| 5 | **Treat Planner** ✅ | Setup, ranked matches, slider, heatmap, vote page with QR, booking + split |
 | 6 | **Scene-to-Plate** | Search UI, API route with Claude, offline fallback, kits to cart, voice search |
 | 7 | **Winning layer** | Guided demo mode, impact dashboard, campus pulse, PWA |
 | 8 | **Polish + QA** | Mobile pass, reduced motion, Lighthouse > 90, no console errors, demo rehearsed 3× |

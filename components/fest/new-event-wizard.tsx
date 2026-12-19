@@ -183,7 +183,7 @@ export const NewEventWizard = () => {
                   />
                   {fieldError("name")}
                 </Field>
-                <div className="grid gap-6 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                   <Field label="Date" htmlFor={ids.date}>
                     <input
                       id={ids.date}

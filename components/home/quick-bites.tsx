@@ -15,7 +15,7 @@ export const QuickBites = ({ items }: QuickBitesProps) => (
       title="Quick bites between lectures"
       subtitle="Bestsellers near campus, cheapest first"
     />
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {items.map(({ item, restaurantName }, index) => (
         <motion.div
           key={item.id}

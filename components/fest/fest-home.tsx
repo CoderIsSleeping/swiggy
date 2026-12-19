@@ -73,7 +73,7 @@ export const FestHome = () => {
       </section>
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <ol className="-mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="-mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map(({ icon: Icon, title, detail }, index) => (
             <motion.li
               key={title}
@@ -125,13 +125,13 @@ export const FestHome = () => {
         </div>
 
         {!isHydrated ? (
-          <div className="mt-5 grid gap-4 md:grid-cols-2">
+          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
             {[0, 1].map((key) => (
               <div key={key} className="h-40 animate-pulse rounded-3xl bg-surface-muted" />
             ))}
           </div>
         ) : (
-          <div className="mt-5 grid gap-4 md:grid-cols-2">
+          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
             {bills.map(({ event, bill }, index) => (
               <motion.div
                 key={event.id}

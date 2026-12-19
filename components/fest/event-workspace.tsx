@@ -101,7 +101,7 @@ const Workspace = ({ event }: { event: FestEvent }) => {
         )}
       </AnimatePresence>
 
-      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-6">
           {event.status === "pending" && <ApproverPreview event={event} bill={bill} />}
           {event.status === "ordered" && (
@@ -265,7 +265,7 @@ const WorkspaceSkeleton = () => (
   <div className="mx-auto max-w-6xl animate-pulse px-4 pt-6 sm:px-6" aria-label="Loading event">
     <div className="h-4 w-24 rounded bg-surface-muted" />
     <div className="mt-6 h-10 w-2/3 rounded-lg bg-surface-muted" />
-    <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_360px]">
+    <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
       <div className="h-96 rounded-3xl bg-surface-muted" />
       <div className="h-72 rounded-3xl bg-surface-muted" />
     </div>

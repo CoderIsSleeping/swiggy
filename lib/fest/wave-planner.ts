@@ -38,11 +38,7 @@ const toTime = (totalMinutes: number) => {
   return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
 };
 
-export const formatTime12h = (time: string) => {
-  const [hours, minutes] = time.split(":").map(Number);
-  const suffix = hours >= 12 ? "pm" : "am";
-  return `${((hours + 11) % 12) + 1}:${String(minutes).padStart(2, "0")} ${suffix}`;
-};
+export { formatTime12h } from "@/lib/format";
 
 export const planWaves = (lines: BillLine[], serveTime: string): Wave[] => {
   const byRestaurant = new Map<string, { name: string; servings: number; perWave: number }>();

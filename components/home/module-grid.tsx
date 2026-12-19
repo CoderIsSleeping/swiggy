@@ -11,7 +11,7 @@ export const ModuleGrid = () => (
     <h2 className="text-2xl font-extrabold tracking-tight">What&apos;s on campus today?</h2>
     <p className="mt-1 text-ink-muted">Three ways to eat together, built for students.</p>
 
-    <div className="mt-8 grid gap-5 md:grid-cols-3">
+    <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
       {CAMPUS_MODULES.map((campusModule, index) => {
         const Icon = campusModule.icon;
         return (
