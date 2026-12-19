@@ -21,6 +21,24 @@ Copy this block to the top of the log:
 
 ## Log
 
+### ISSUE-021: Service worker would not register in the Claude app's browser pane
+- **Date:** 2026-12-19
+- **Area:** build
+- **Status:** worked around
+- **Symptom:** In the browser pane built into the Claude desktop app, `navigator.serviceWorker.register('/sw.js')` failed with "An unknown error occurred when fetching the script", even though `/sw.js` loaded fine with a 200 and the right content type.
+- **Cause:** That pane is a packaged Electron browser whose session does not support service workers. Nothing was wrong with our script.
+- **Fix:** Verified in a standard Chromium through Playwright instead: the worker activated and pre-cached `/`, `/fest`, `/treat`, `/scene` and `/impact`. Registration failures only log a warning, so the app works the same without it.
+- **Lesson:** Test PWA features in a real Chrome or on a phone, not inside an embedded browser.
+
+### ISSUE-020: Demo spotlight hid behind the caption bar
+- **Date:** 2026-12-19
+- **Area:** ui
+- **Status:** fixed
+- **Symptom:** In the guided demo, the highlighted section on the home page was half covered by the caption bar at the bottom of the screen.
+- **Cause:** `scrollIntoView({ block: "center" })` centres the element in the whole window and ignores both the sticky header and the fixed caption bar.
+- **Fix:** Scroll so the element's top sits just below the header (112 px offset). The bar also adds a spacer at the end of the page so the last section can scroll above it.
+- **Lesson:** With fixed overlays on screen, compute the scroll position yourself.
+
 ### ISSUE-019: Gemini free tier replied 503 on the first live search
 - **Date:** 2026-12-19
 - **Area:** scene-to-plate

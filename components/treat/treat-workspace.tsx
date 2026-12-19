@@ -180,7 +180,7 @@ const Workspace = ({ treat }: { treat: Treat }) => {
                   </p>
                 </div>
               ) : (
-                <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <ul data-demo="treat-matches" className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <AnimatePresence initial={false}>
                     {matches.map((match, index) => (
                       <MatchCard
@@ -200,7 +200,9 @@ const Workspace = ({ treat }: { treat: Treat }) => {
             </div>
 
             <aside className="space-y-5">
-              <VotePanel treat={treat} />
+              <div data-demo="vote-panel">
+                <VotePanel treat={treat} />
+              </div>
 
               {treat.shortlist.length > 0 && chosenId && (
                 <section className="rounded-3xl bg-surface p-5 ring-1 ring-line">
@@ -243,7 +245,10 @@ const Workspace = ({ treat }: { treat: Treat }) => {
                 </section>
               )}
               {focused?.dineout && (
-                <section className="rounded-3xl bg-surface p-5 ring-1 ring-line">
+                <section
+                  data-demo="heatmap"
+                  className="rounded-3xl bg-surface p-5 ring-1 ring-line"
+                >
                   <h2 className="text-lg font-extrabold">When is it cheapest?</h2>
                   <p className="mb-3 text-sm text-ink-muted">
                     {focused.emoji} {focused.name}: price per head for {treat.guests}. Tap a cell to

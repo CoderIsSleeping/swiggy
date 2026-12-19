@@ -121,7 +121,7 @@ export const SceneResults = ({ reading, query }: { reading: SceneResponse; query
           </p>
         </div>
         {topDish && topKit && (
-          <div className="rounded-2xl bg-ink p-4 text-white md:w-64">
+          <div data-demo="scene-plate" className="rounded-2xl bg-ink p-4 text-white md:w-64">
             <p className="text-xs font-bold tracking-wider text-white/60 uppercase">
               The whole plate
             </p>

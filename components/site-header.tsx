@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { ChevronDown, GraduationCap, HelpCircle, Search } from "lucide-react";
+import { BarChart3, ChevronDown, GraduationCap, Search } from "lucide-react";
 import { CampusToggle } from "@/components/campus-toggle";
 import { CartButton } from "@/components/cart/cart-button";
+import { DemoButton } from "@/components/demo/demo-button";
 
-const NAV_ITEMS = [
-  { label: "Search", icon: Search },
-  { label: "Help", icon: HelpCircle },
+const NAV_LINKS = [
+  { label: "Search", href: "/scene", icon: Search },
+  { label: "Impact", href: "/impact", icon: BarChart3 },
 ];
 
 export const SiteHeader = () => (
@@ -31,17 +32,18 @@ export const SiteHeader = () => (
 
       <nav className="ml-auto flex items-center gap-1 sm:gap-4">
         <CampusToggle />
-        {NAV_ITEMS.map(({ label, icon: Icon }) => (
-          <button
+        {NAV_LINKS.map(({ label, href, icon: Icon }) => (
+          <Link
             key={label}
-            type="button"
+            href={href}
             aria-label={label}
             className="flex items-center gap-2 rounded-pill px-2 py-2 text-sm font-semibold text-ink/80 transition-colors hover:text-brand"
           >
             <Icon className="size-5" />
             <span className="hidden md:inline">{label}</span>
-          </button>
+          </Link>
         ))}
+        <DemoButton />
         <CartButton />
       </nav>
     </div>

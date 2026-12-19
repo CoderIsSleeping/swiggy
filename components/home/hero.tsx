@@ -1,6 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
+import { DemoButton } from "@/components/demo/demo-button";
+import { InstallButton } from "@/components/demo/install-button";
 import { useEffect, useState } from "react";
 
 const ROTATING_WORDS = [
@@ -75,6 +77,16 @@ export const Hero = () => {
           Swiggy Campus brings bulk fest orders, budget treats on Dineout and show-inspired food
           search into one student app.
         </motion.p>
+
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+          className="mt-7 flex flex-wrap gap-3"
+        >
+          <DemoButton variant="hero" />
+          <InstallButton />
+        </motion.div>
       </div>
     </section>
   );

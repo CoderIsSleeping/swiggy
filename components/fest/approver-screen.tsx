@@ -44,7 +44,7 @@ export const ApproverScreen = ({ id }: { id: string }) => {
             <ArrowLeft className="size-4" /> Coordinator view
           </Link>
         </div>
-        <div className="mt-5">
+        <div data-demo="approver" className="mt-5">
           <ApproverPanel event={event} bill={computeBill(event.lines)} />
         </div>
         <div className="mt-5 rounded-3xl bg-surface p-6 ring-1 ring-line">

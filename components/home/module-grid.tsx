@@ -7,7 +7,7 @@ import { CAMPUS_MODULES } from "@/lib/modules";
 import { cn } from "@/lib/cn";
 
 export const ModuleGrid = () => (
-  <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+  <section data-demo="modules" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
     <h2 className="text-2xl font-extrabold tracking-tight">What&apos;s on campus today?</h2>
     <p className="mt-1 text-ink-muted">Three ways to eat together, built for students.</p>
 

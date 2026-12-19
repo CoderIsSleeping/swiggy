@@ -4,6 +4,8 @@ import { SiteHeader } from "@/components/site-header";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { StoreHydrator } from "@/components/providers/store-hydrator";
 import { MotionProvider } from "@/components/providers/motion-provider";
+import { DemoBar } from "@/components/demo/demo-bar";
+import { ServiceWorker } from "@/components/providers/service-worker";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -19,6 +21,7 @@ export const metadata: Metadata = {
   },
   description:
     "Fest orders, group treats and show-inspired food for students. A Swiggy Hackathon prototype.",
+  appleWebApp: { capable: true, title: "Campus", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
@@ -31,12 +34,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col font-sans">
         <MotionProvider>
           <StoreHydrator />
+          <ServiceWorker />
           <SiteHeader />
           <main className="flex-1">{children}</main>
           <CartDrawer />
           <footer className="border-t border-line py-6 text-center text-xs text-ink-faint print:hidden">
             Hackathon prototype. All restaurants, prices and numbers are mock data.
           </footer>
+          <DemoBar />
         </MotionProvider>
       </body>
     </html>

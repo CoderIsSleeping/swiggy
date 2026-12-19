@@ -127,7 +127,7 @@ export const Invoice = ({ id }: { id: string }) => {
           </tbody>
         </table>
 
-        <dl className="mt-6 ml-auto max-w-xs space-y-1.5 text-sm">
+        <dl data-demo="invoice-total" className="mt-6 ml-auto max-w-xs space-y-1.5 text-sm">
           <InvoiceRow label="Subtotal" value={formatRupees(bill.gross)} />
           <InvoiceRow label="Bulk discount" value={`− ${formatRupees(bill.discount)}`} />
           <InvoiceRow label="Taxable value" value={formatRupees(bill.taxable)} />

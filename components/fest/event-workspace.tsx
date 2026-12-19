@@ -105,17 +105,21 @@ const Workspace = ({ event }: { event: FestEvent }) => {
         <div className="space-y-6">
           {event.status === "pending" && <ApproverPreview event={event} bill={bill} />}
           {event.status === "ordered" && (
-            <DeliveryWaves
-              waves={planWaves(bill.lines, event.serveTime)}
-              venueName={venue?.name ?? "Venue"}
-              serveTime={event.serveTime}
-            />
+            <div data-demo="delivery-waves">
+              <DeliveryWaves
+                waves={planWaves(bill.lines, event.serveTime)}
+                venueName={venue?.name ?? "Venue"}
+                serveTime={event.serveTime}
+              />
+            </div>
           )}
           <OrderBuilder event={event} bill={bill} isEditable={isEditable} />
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-24">
-          <BudgetMeter spent={bill.total} budget={event.budget} headcount={event.headcount} />
+          <div data-demo="budget-meter">
+            <BudgetMeter spent={bill.total} budget={event.budget} headcount={event.headcount} />
+          </div>
           <BillSummary bill={bill} />
           <PrimaryAction event={event} bill={bill} />
           <div className="rounded-2xl bg-surface p-5 ring-1 ring-line">

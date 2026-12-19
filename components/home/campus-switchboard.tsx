@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { Hero } from "@/components/home/hero";
 import { ModuleGrid } from "@/components/home/module-grid";
+import { CampusPulse } from "@/components/home/campus-pulse";
 import { useCampus } from "@/lib/store/campus";
 
 /** Top of the home page. Campus mode on: campus hero + module cards. Off: the regular Swiggy top. */
@@ -21,6 +22,7 @@ export const CampusSwitchboard = () => {
         >
           <Hero />
           <ModuleGrid />
+          <CampusPulse />
         </motion.div>
       ) : (
         <motion.section

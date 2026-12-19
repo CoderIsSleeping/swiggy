@@ -28,7 +28,8 @@ A Swiggy Hackathon prototype: a student layer on Swiggy, Dineout and Instamart w
 | 4. Fest Desk | Done ([notes](milestones/milestone4.md)) |
 | 5. Treat Planner | Done ([notes](milestones/milestone5.md)) |
 | 6. Scene-to-Plate | Done ([notes](milestones/milestone6.md)) |
-| 7 to 9 | See [PLAN.md](PLAN.md) |
+| 7. Winning layer (guided demo, impact, pulse, PWA) | Done ([notes](milestones/milestone7.md)) |
+| 8 to 9 | See [PLAN.md](PLAN.md) |
 
 ## Running locally
 
@@ -38,6 +39,10 @@ Needs Node.js 20.9 or newer.
 npm install
 npm run dev        # http://localhost:3000
 ```
+
+### Presenting
+
+Click **Watch the guided demo** on the home page (or **Demo** in the header). Use → / ← or the buttons, Esc to exit. It resets the mock data first, so every run starts the same.
 
 ### Optional: live AI for Scene-to-Plate
 
@@ -65,7 +70,7 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Motion, Zustand,
 ## Project layout
 
 ```
-app/            routes: / (home), /restaurant/[slug], /fest, /treat, /scene
+app/            routes: / (home), /restaurant/[slug], /fest, /treat, /scene, /impact, /api/scene
 components/     shared UI (header, home sections, placeholders)
 lib/data/       mock dataset: campus, 24 restaurants, menus, Instamart items, DIY kits
 lib/store/      cart and campus-mode state

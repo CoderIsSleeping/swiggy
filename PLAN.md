@@ -129,7 +129,7 @@ Priority order if time runs short: demo mode → approver view → impact dashbo
 | 4 | **Fest Desk** ✅ | Wizard, fit-my-budget, budget meter, approval flow + approver view, waves map, invoice (print to PDF) |
 | 5 | **Treat Planner** ✅ | Setup, ranked matches, slider, heatmap, vote page with QR, booking + split |
 | 6 | **Scene-to-Plate** ✅ | Search UI, API route with Gemini, offline fallback, kits to cart, voice search |
-| 7 | **Winning layer** | Guided demo mode, impact dashboard, campus pulse, PWA |
+| 7 | **Winning layer** ✅ | Guided demo mode, impact dashboard, campus pulse, PWA |
 | 8 | **Polish + QA** | Mobile pass, reduced motion, Lighthouse > 90, no console errors, demo rehearsed 3× |
 | 9 | **Deck support** | Screenshots and short screen recordings in `docs/` for the PPT |
 

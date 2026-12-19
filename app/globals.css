@@ -84,3 +84,29 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Guided demo spotlight: the element the current demo step is about. */
+[data-demo-active] {
+  position: relative;
+  z-index: 1;
+  border-radius: 1.5rem;
+  outline: 3px solid var(--color-brand);
+  outline-offset: 6px;
+  animation: demo-spotlight 1.8s ease-in-out infinite;
+}
+
+@keyframes demo-spotlight {
+  0%,
+  100% {
+    outline-color: color-mix(in srgb, var(--color-brand) 100%, transparent);
+  }
+  50% {
+    outline-color: color-mix(in srgb, var(--color-brand) 35%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-demo-active] {
+    animation: none;
+  }
+}
