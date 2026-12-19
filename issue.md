@@ -21,6 +21,15 @@ Copy this block to the top of the log:
 
 ## Log
 
+### ISSUE-033: Fit my budget doubled a student's budget instead of staying inside it
+- **Date:** 2026-12-20
+- **Area:** fest-desk
+- **Status:** fixed
+- **Symptom:** 160 guests on ₹10,000. The review step showed a ₹20,415 menu, "Over budget by ₹10,415. Go back and raise the budget", and Create was disabled. Moving the guest slider also quietly rescaled the budget the user had typed.
+- **Cause:** The optimizer only knew one goal, a full meal for every guest. When even the cheapest full meal did not fit, it returned that over-budget menu and told the user to find more money, which a student club usually can't.
+- **Fix:** `budgetChoices` now lists what the budget *can* do: snacks and chai for everyone, full meals for some plus snacks for the rest, or a full meal for as many guests as it allows. All of these stay within budget. The full meal for everyone is still shown, marked over budget, with an explicit "Raise budget to ₹X" button. The wizard picks a within-budget plan by default. In the order builder, an over-budget menu shows `suggestCuts`: which dish to reduce or remove, the exact saving and how many fewer guests it feeds. The budget step says up front what a full meal costs, and the guest slider no longer touches the budget.
+- **Lesson:** A budget is a limit, not a starting bid. When the ideal plan does not fit, offer choices within the limit instead of asking for more money.
+
 ### ISSUE-032: Demo sometimes stayed on the old page for 10 seconds
 - **Date:** 2026-12-20
 - **Area:** ui

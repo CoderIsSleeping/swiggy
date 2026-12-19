@@ -2,13 +2,20 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Plus, Sparkles, Trash2, Wand2 } from "lucide-react";
+import { Plus, Scissors, Sparkles, Trash2, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { VegMark } from "@/components/ui/veg-mark";
 import { AddDishesSheet } from "@/components/fest/add-dishes-sheet";
+import { BudgetChoicePicker } from "@/components/fest/budget-choice-picker";
 import type { Bill } from "@/lib/fest/billing";
-import { optimizeMenu, type Strategy } from "@/lib/fest/budget-optimizer";
+import {
+  budgetChoices,
+  optimizeMenu,
+  suggestCuts,
+  type BudgetChoice,
+  type Strategy,
+} from "@/lib/fest/budget-optimizer";
 import type { FestEvent, OrderLine } from "@/lib/fest/types";
 import { useFest } from "@/lib/store/fest";
 import { formatRupees } from "@/lib/format";
@@ -30,23 +37,36 @@ export const OrderBuilder = ({ event, bill, isEditable }: OrderBuilderProps) => 
   const [strategy, setStrategy] = useState<Strategy>("best");
   const [notes, setNotes] = useState<string[]>([]);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const [choices, setChoices] = useState<BudgetChoice[]>([]);
+  const [chosenId, setChosenId] = useState<BudgetChoice["id"]>();
+
+  const isOverBudget = bill.total > event.budget;
+  const cuts = isEditable && isOverBudget ? suggestCuts(event.lines, event.budget) : [];
 
   const fitBudget = () => {
-    const result = optimizeMenu({
+    const input = {
       headcount: event.headcount,
       budget: event.budget,
       vegShare: event.vegShare,
       strategy,
-    });
-    setLines(event.id, result.lines);
-    setNotes(
-      result.fitsBudget
-        ? result.notes
-        : [
-            ...result.notes,
-            `Short by ${formatRupees(result.shortfall)}. Raise the budget or cut guests.`,
-          ],
-    );
+    };
+    const result = optimizeMenu(input);
+    if (result.fitsBudget) {
+      setChoices([]);
+      setLines(event.id, result.lines);
+      setNotes(result.notes);
+      return;
+    }
+    // A full meal for everyone does not fit: offer what the budget can do instead of going over.
+    setChoices(budgetChoices(input).choices);
+    setChosenId(undefined);
+    setNotes([]);
+  };
+
+  const pickChoice = (choice: BudgetChoice) => {
+    setChosenId(choice.id);
+    setLines(event.id, choice.lines);
+    setNotes(choice.notes);
   };
 
   const changeQuantity = (menuItemId: string, quantity: number) =>
@@ -119,6 +139,23 @@ export const OrderBuilder = ({ event, bill, isEditable }: OrderBuilderProps) => 
               <Wand2 className="size-4" /> Fit my budget
             </Button>
           </div>
+          {choices.length > 0 && (
+            <div className="mt-4">
+              <p className="text-sm font-bold">
+                {formatRupees(event.budget)} won&rsquo;t buy a full meal for {event.headcount}{" "}
+                guests. Pick what it covers:
+              </p>
+              <div className="mt-2">
+                <BudgetChoicePicker
+                  choices={choices}
+                  headcount={event.headcount}
+                  budget={event.budget}
+                  selectedId={chosenId}
+                  onSelect={pickChoice}
+                />
+              </div>
+            </div>
+          )}
           <AnimatePresence>
             {notes.length > 0 && (
               <motion.ul
@@ -138,6 +175,66 @@ export const OrderBuilder = ({ event, bill, isEditable }: OrderBuilderProps) => 
           </AnimatePresence>
         </div>
       )}
+
+      <AnimatePresence>
+        {cuts.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden"
+          >
+            <div className="mt-4 rounded-2xl bg-danger/5 p-4 ring-1 ring-danger/20">
+              <p className="flex items-center gap-2 text-sm font-bold text-danger">
+                <Scissors className="size-4" /> {formatRupees(bill.total - event.budget)} over
+                budget. Ways to fit:
+              </p>
+              <ul className="mt-3 grid gap-2">
+                {cuts.map((cut) => {
+                  const line = bill.lines.find(({ item }) => item.id === cut.menuItemId);
+                  if (!line) return null;
+                  return (
+                    <li key={cut.menuItemId}>
+                      <button
+                        type="button"
+                        onClick={() => changeQuantity(cut.menuItemId, cut.toQuantity)}
+                        className="flex w-full items-center gap-3 rounded-xl bg-surface px-3 py-2 text-left ring-1 ring-line transition-shadow hover:shadow-md active:scale-[0.99]"
+                      >
+                        <span className="text-xl" aria-hidden>
+                          {line.item.emoji}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-bold">
+                            {cut.toQuantity === 0
+                              ? `Remove ${line.item.name}`
+                              : `${line.item.name}: ${line.quantity} → ${cut.toQuantity}`}
+                          </span>
+                          <span className="block text-xs text-ink-muted">
+                            Saves {formatRupees(cut.saves)} · feeds {cut.servingsLost} fewer
+                          </span>
+                        </span>
+                        <span
+                          className={cn(
+                            "shrink-0 rounded-pill px-2 py-0.5 text-xs font-bold",
+                            cut.fixesIt
+                              ? "bg-success/10 text-success"
+                              : "bg-surface-muted text-ink-muted",
+                          )}
+                        >
+                          {cut.fixesIt ? "Fits budget" : "Helps"}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="mt-2 text-xs text-ink-muted">
+                Or tap Fit my budget to see plans that stay within {formatRupees(event.budget)}.
+              </p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {bill.lines.length === 0 ? (
         <div className="py-12 text-center">

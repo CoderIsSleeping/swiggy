@@ -24,7 +24,7 @@ All three share one cart, one wallet view and one design system, so the demo flo
 **Solution flow:**
 
 1. **Create an event:** name, headcount, date, venue on campus, total budget.
-2. **Build the menu:** pick restaurants, or tap **Fit my budget**. An optimizer suggests a menu mix (veg / non-veg / Jain split, per-head portions) that stays under budget.
+2. **Build the menu:** pick restaurants, or tap **Fit my budget**. An optimizer suggests a menu mix (veg / non-veg / Jain split, per-head portions) that stays under budget. If a full meal for everyone does not fit, it never pushes the club over: it offers choices within budget (snacks for all, meals for some plus snacks for the rest, or full meals for as many as it can) and, for a menu that has gone over, shows exactly which dish to cut and what that saves.
 3. **Collect choices (optional):** share a link or QR. Members pick from the approved menu; the coordinator sees live counts.
 4. **Approval:** the order goes to the faculty advisor or treasurer. They approve, reject, or edit from a single screen. Every step is recorded in an audit trail.
 5. **Delivery slots:** large orders are split into waves (for example 200 meals at 12:30, 150 at 13:00) so food arrives hot and the venue is not swamped.

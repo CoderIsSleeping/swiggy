@@ -213,3 +213,228 @@ export const optimizeMenu = (input: OptimizerInput): OptimizerResult => {
     notes,
   };
 };
+
+/* ------------------------------------------------------------------ budget choices */
+
+/**
+ * When a full meal for everyone does not fit, students should not be told to find more money.
+ * `budgetChoices` lists what the budget *can* do, so the coordinator picks:
+ *
+ * - "snacks":  a snack (and chai, if it fits) for every guest, within budget;
+ * - "partial": the cheapest full meal for as many guests as the budget allows;
+ * - "mix":     full meals for as many as possible and a snack for everyone else;
+ * - "full":    a full meal for everyone, with the budget it needs (may be over).
+ *
+ * Every option except "full" is guaranteed to be within budget.
+ */
+export type BudgetChoiceId = "full" | "partial" | "mix" | "snacks";
+
+export type BudgetChoice = {
+  id: BudgetChoiceId;
+  lines: OrderLine[];
+  total: number;
+  /** Servings of main course or snack: everyone who gets food. */
+  guestsFed: number;
+  /** Guests who get a full meal. */
+  mealGuests: number;
+  fitsBudget: boolean;
+  notes: string[];
+};
+
+export type BudgetChoices = {
+  /** True when a full meal for every guest fits the budget. */
+  coversEveryone: boolean;
+  choices: BudgetChoice[];
+};
+
+const toChoice = (
+  id: BudgetChoiceId,
+  lines: OrderLine[],
+  budget: number,
+  mealGuests: number,
+  notes: string[],
+) => {
+  const bill = computeBill(lines);
+  return {
+    id,
+    lines,
+    total: bill.total,
+    guestsFed: bill.servings,
+    mealGuests,
+    fitsBudget: bill.total <= budget,
+    notes,
+  } satisfies BudgetChoice;
+};
+
+/** Street snacks that work as a light bite for a crowd: not a drink, dessert or full meal. */
+const isSnack = (item: MenuItem) =>
+  isMainCourse(item) &&
+  !isFestMain(item) &&
+  item.veg &&
+  (item.tags.includes("street-food") || ["Snacks", "Chaat"].includes(item.category));
+
+/** Cheapest snack a kitchen will make for this many guests. */
+const cheapestSnackFor = (guests: number) =>
+  buildCandidates(isSnack)
+    .filter(({ restaurant }) => (restaurant.bulk?.minMeals ?? 0) <= guests)
+    .toSorted(byCheapest)[0];
+
+const planSnacks = (input: OptimizerInput): BudgetChoice | undefined => {
+  const snack = cheapestSnackFor(input.headcount);
+  if (
+    !snack ||
+    computeBill([
+      { menuItemId: snack.item.id, quantity: Math.ceil(input.headcount / snack.item.serves) },
+    ]).total > input.budget
+  )
+    return undefined;
+  const base = [
+    { menuItemId: snack.item.id, quantity: Math.ceil(input.headcount / snack.item.serves) },
+  ];
+  const withDrink = tryAddExtra(base, input.headcount, input.budget, "drink");
+  return toChoice("snacks", withDrink.lines, input.budget, 0, [
+    `${snack.item.name} for all ${input.headcount} guests (${snack.restaurant.name})`,
+    ...(withDrink.added
+      ? [`${withDrink.added.item.name} for everyone (${withDrink.added.restaurant.name})`]
+      : []),
+  ]);
+};
+
+/** The cheapest full meal for the most guests that fits the budget (binary search on guests). */
+const planPartial = (input: OptimizerInput): BudgetChoice | undefined => {
+  const mainsFor = (guests: number) => {
+    const plan = planMains({ ...input, headcount: guests }, "value");
+    return [...plan.veg.lines, ...plan.nonVeg.lines];
+  };
+  const fits = (guests: number) => {
+    const bill = computeBill(mainsFor(guests));
+    return bill.servings >= guests && bill.total <= input.budget;
+  };
+  let low = 0;
+  let high = input.headcount - 1;
+  while (low < high) {
+    const middle = Math.ceil((low + high) / 2);
+    if (fits(middle)) low = middle;
+    else high = middle - 1;
+  }
+  if (low === 0 || !fits(low)) return undefined;
+  const lines = mainsFor(low);
+  return toChoice("partial", lines, input.budget, low, [
+    `Cheapest full meal for ${low} of ${input.headcount} guests`,
+    `${input.headcount - low} guests are not covered`,
+  ]);
+};
+
+/** Full meals for as many guests as possible, a snack for the rest; all within budget. */
+const planMix = (input: OptimizerInput): BudgetChoice | undefined => {
+  const linesFor = (mealGuests: number) => {
+    const rest = input.headcount - mealGuests;
+    const plan = planMains({ ...input, headcount: mealGuests }, "value");
+    const snack = cheapestSnackFor(rest);
+    if (!snack) return undefined;
+    return {
+      lines: [
+        ...plan.veg.lines,
+        ...plan.nonVeg.lines,
+        { menuItemId: snack.item.id, quantity: Math.ceil(rest / snack.item.serves) },
+      ],
+      mealServings: computeBill([...plan.veg.lines, ...plan.nonVeg.lines]).servings,
+      snack,
+    };
+  };
+  const fits = (mealGuests: number) => {
+    const option = linesFor(mealGuests);
+    return (
+      option !== undefined &&
+      option.mealServings >= mealGuests &&
+      computeBill(option.lines).total <= input.budget
+    );
+  };
+  let low = 0;
+  let high = input.headcount - 1;
+  while (low < high) {
+    const middle = Math.ceil((low + high) / 2);
+    if (fits(middle)) low = middle;
+    else high = middle - 1;
+  }
+  const option = low > 0 && fits(low) ? linesFor(low) : undefined;
+  if (!option) return undefined;
+  return toChoice("mix", option.lines, input.budget, low, [
+    `Cheapest full meal for ${low} guests`,
+    `${option.snack.item.name} for the other ${input.headcount - low} (${option.snack.restaurant.name})`,
+  ]);
+};
+
+export const budgetChoices = (input: OptimizerInput): BudgetChoices => {
+  const full = optimizeMenu(input);
+  const fullChoice = toChoice("full", full.lines, input.budget, input.headcount, full.notes);
+  if (full.fitsBudget) return { coversEveryone: true, choices: [fullChoice] };
+
+  const cheapestFull = optimizeMenu({ ...input, strategy: "value" });
+  const raise = toChoice(
+    "full",
+    cheapestFull.lines,
+    input.budget,
+    input.headcount,
+    cheapestFull.notes.filter((note) => !note.startsWith("Even the most")),
+  );
+  const choices = [planSnacks(input), planMix(input), planPartial(input), raise].filter(
+    (choice): choice is BudgetChoice => choice !== undefined,
+  );
+  return { coversEveryone: false, choices };
+};
+
+/** Smallest budget, rounded up to ₹500, that covers a choice. */
+export const budgetNeededFor = (total: number) => Math.ceil(total / 500) * 500;
+
+/* ------------------------------------------------------------------ what to cut */
+
+export type CutSuggestion = {
+  menuItemId: string;
+  /** New quantity; 0 means remove the dish. */
+  toQuantity: number;
+  saves: number;
+  /** Servings lost by this change. */
+  servingsLost: number;
+  /** True when this change alone brings the order within budget. */
+  fixesIt: boolean;
+};
+
+/**
+ * Ways to bring an over-budget order back within budget, one dish at a time: cut each dish just
+ * enough (or remove it), cheapest-to-guests first. Savings are exact, from the real bill.
+ */
+export const suggestCuts = (lines: OrderLine[], budget: number, limit = 3): CutSuggestion[] => {
+  const current = computeBill(lines);
+  const over = current.total - budget;
+  if (over <= 0) return [];
+
+  const suggestions = current.lines.map(({ item, quantity }): CutSuggestion => {
+    const without = (toQuantity: number) =>
+      lines.map((line) => (line.menuItemId === item.id ? { ...line, quantity: toQuantity } : line));
+    let toQuantity = quantity - 1;
+    while (toQuantity > 0 && computeBill(without(toQuantity)).total > budget) toQuantity--;
+    const saves = current.total - computeBill(without(toQuantity)).total;
+    return {
+      menuItemId: item.id,
+      toQuantity,
+      saves,
+      servingsLost: (quantity - toQuantity) * item.serves,
+      fixesIt: saves >= over,
+    };
+  });
+
+  return suggestions
+    .toSorted(
+      (a, b) =>
+        Number(b.fixesIt) - Number(a.fixesIt) ||
+        (a.fixesIt ? a.servingsLost - b.servingsLost : b.saves - a.saves),
+    )
+    .slice(0, limit);
+};
+
+/** What the cheapest full meal (main course only) for every guest costs, with GST. */
+export const cheapestFullMealCost = (input: Omit<OptimizerInput, "budget" | "strategy">) => {
+  const plan = planMains({ ...input, budget: Infinity }, "value");
+  return computeBill([...plan.veg.lines, ...plan.nonVeg.lines]).total;
+};

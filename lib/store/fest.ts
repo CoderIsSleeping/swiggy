@@ -85,7 +85,10 @@ const createSeedEvents = (): FestEvent[] => {
 export type NewEventInput = Pick<
   FestEvent,
   "club" | "name" | "date" | "serveTime" | "venueId" | "headcount" | "budget" | "vegShare"
->;
+> & {
+  /** The menu the coordinator picked; Fit my budget builds one when left out. */
+  lines?: OrderLine[];
+};
 
 type FestState = {
   events: FestEvent[];
@@ -133,14 +136,14 @@ export const useFest = create<FestState>()(
       return {
         events: createSeedEvents(),
 
-        createEvent: (input) => {
+        createEvent: ({ lines, ...input }) => {
           const id = makeId(input.name);
           const event: FestEvent = {
             ...input,
             id,
             coordinator: COORDINATOR,
             approver: APPROVER,
-            lines: optimizeMenu(input).lines,
+            lines: lines ?? optimizeMenu(input).lines,
             status: "draft",
             history: [{ action: "created", by: COORDINATOR, role: "Coordinator", at: now() }],
             createdAt: now(),

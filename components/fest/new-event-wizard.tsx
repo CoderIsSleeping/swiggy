@@ -9,7 +9,14 @@ import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { VegMark } from "@/components/ui/veg-mark";
 import { getCampus } from "@/lib/data";
-import { optimizeMenu } from "@/lib/fest/budget-optimizer";
+import { BudgetChoicePicker } from "@/components/fest/budget-choice-picker";
+import { computeBill } from "@/lib/fest/billing";
+import {
+  budgetChoices,
+  budgetNeededFor,
+  cheapestFullMealCost,
+  type BudgetChoiceId,
+} from "@/lib/fest/budget-optimizer";
 import { PER_HEAD_CAP } from "@/lib/fest/policy";
 import { useFest } from "@/lib/store/fest";
 import { formatRupees } from "@/lib/format";
@@ -61,6 +68,7 @@ export const NewEventWizard = () => {
   const [headcount, setHeadcount] = useState(150);
   const [budget, setBudget] = useState(150 * 200);
   const [vegShare, setVegShare] = useState(0.6);
+  const [pickedChoiceId, setPickedChoiceId] = useState<BudgetChoiceId>();
   const [touched, setTouched] = useState<Record<string, boolean>>({});
 
   const eventDate = date || defaultDate;
@@ -91,7 +99,16 @@ export const NewEventWizard = () => {
     setStep(next);
   };
 
-  const preview = optimizeMenu({ headcount, budget, vegShare });
+  const plan = budgetChoices({ headcount, budget, vegShare });
+  // Default to a plan that feeds everyone within budget; never silently pick one that is over.
+  const defaultChoice =
+    plan.choices.find((choice) => choice.id === "full" && choice.fitsBudget) ??
+    plan.choices.find((choice) => choice.id === "mix") ??
+    plan.choices.find((choice) => choice.fitsBudget) ??
+    plan.choices[0];
+  const chosen = plan.choices.find((choice) => choice.id === pickedChoiceId) ?? defaultChoice;
+  const preview = computeBill(chosen.lines);
+  const fullMealCost = budgetNeededFor(cheapestFullMealCost({ headcount, vegShare }));
 
   const submit = () => {
     const id = createEvent({
@@ -103,6 +120,7 @@ export const NewEventWizard = () => {
       headcount,
       budget,
       vegShare,
+      lines: chosen.lines,
     });
     router.push(`/fest/${id}`);
   };
@@ -231,11 +249,7 @@ export const NewEventWizard = () => {
                       max={1000}
                       step={10}
                       value={headcount}
-                      onChange={(e) => {
-                        const next = Number(e.target.value);
-                        setBudget(Math.round((budget / Math.max(1, headcount)) * next));
-                        setHeadcount(next);
-                      }}
+                      onChange={(e) => setHeadcount(Number(e.target.value))}
                       aria-label="Guests slider"
                       className="flex-1 accent-[#ff5200]"
                     />
@@ -285,6 +299,20 @@ export const NewEventWizard = () => {
                     <span className="text-sm text-ink-muted">₹{perHead} per guest</span>
                   </div>
                   {fieldError("budget")}
+                  {headcount >= MIN_GUESTS && (
+                    <p
+                      className={cn(
+                        "mt-2 text-sm",
+                        budget >= fullMealCost ? "text-success" : "text-[#a86a00]",
+                      )}
+                    >
+                      {budget >= fullMealCost
+                        ? `Enough for a full meal for all ${headcount} guests.`
+                        : `A full meal for ${headcount} guests starts at about ${formatRupees(
+                            fullMealCost,
+                          )}. Keep your budget: next you choose what it covers.`}
+                    </p>
+                  )}
                   {perHead > PER_HEAD_CAP && (
                     <p className="mt-1.5 text-sm text-[#a86a00]">
                       College policy caps food at ₹{PER_HEAD_CAP} per guest. Your advisor may push
@@ -340,6 +368,25 @@ export const NewEventWizard = () => {
                   </p>
                 </div>
 
+                {!plan.coversEveryone && (
+                  <div className="rounded-3xl bg-surface p-5 ring-1 ring-line">
+                    <p className="font-extrabold">
+                      {formatRupees(budget)} won&rsquo;t buy a full meal for {headcount} guests
+                    </p>
+                    <p className="mb-4 text-sm text-ink-muted">
+                      Choose what your budget covers. Every option marked within budget stays under{" "}
+                      {formatRupees(budget)}.
+                    </p>
+                    <BudgetChoicePicker
+                      choices={plan.choices}
+                      headcount={headcount}
+                      budget={budget}
+                      selectedId={chosen.id}
+                      onSelect={(choice) => setPickedChoiceId(choice.id)}
+                    />
+                  </div>
+                )}
+
                 <div className="rounded-3xl bg-gradient-to-br from-brand-soft to-surface-warm p-5">
                   <p className="flex items-center gap-2 font-extrabold">
                     <Sparkles className="size-4 text-brand-ink" /> Your starting menu
@@ -348,7 +395,7 @@ export const NewEventWizard = () => {
                     Built by Fit my budget. You can change everything on the next screen.
                   </p>
                   <ul className="mt-4 space-y-2">
-                    {preview.bill.lines.map((line, index) => (
+                    {preview.lines.map((line, index) => (
                       <motion.li
                         key={line.item.id}
                         initial={{ opacity: 0, x: -10 }}
@@ -374,17 +421,29 @@ export const NewEventWizard = () => {
                     <span
                       className={cn(
                         "text-lg font-extrabold tabular-nums",
-                        preview.fitsBudget ? "text-success" : "text-danger",
+                        chosen.fitsBudget ? "text-success" : "text-danger",
                       )}
                     >
-                      {formatRupees(preview.bill.total)}
+                      {formatRupees(preview.total)}
                     </span>
                   </div>
-                  {!preview.fitsBudget && (
-                    <p className="mt-2 text-sm text-danger">
-                      Over budget by {formatRupees(preview.shortfall)}. Go back and raise the
-                      budget.
+                  {chosen.fitsBudget ? (
+                    <p className="mt-1 text-right text-xs text-ink-muted">
+                      {formatRupees(budget - preview.total)} of your budget left
                     </p>
+                  ) : (
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                      <p className="text-sm text-danger">
+                        {formatRupees(preview.total - budget)} over your budget.
+                      </p>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => setBudget(budgetNeededFor(preview.total))}
+                      >
+                        Raise budget to {formatRupees(budgetNeededFor(preview.total))}
+                      </Button>
+                    </div>
                   )}
                 </div>
               </>
@@ -404,7 +463,7 @@ export const NewEventWizard = () => {
             Continue <ArrowRight className="size-4" />
           </Button>
         ) : (
-          <Button size="lg" className="flex-1" onClick={submit} disabled={!preview.fitsBudget}>
+          <Button size="lg" className="flex-1" onClick={submit} disabled={!chosen.fitsBudget}>
             <Wand2 className="size-4" /> Create event and open menu
           </Button>
         )}

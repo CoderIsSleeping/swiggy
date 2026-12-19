@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { computeBill } from "@/lib/fest/billing";
-import { optimizeMenu } from "@/lib/fest/budget-optimizer";
+import {
+  budgetChoices,
+  cheapestFullMealCost,
+  optimizeMenu,
+  suggestCuts,
+} from "@/lib/fest/budget-optimizer";
 import { formatTime12h, planWaves } from "@/lib/fest/wave-planner";
 
 describe("computeBill", () => {
@@ -147,5 +152,79 @@ describe("planWaves", () => {
     expect(formatTime12h("12:50")).toBe("12:50 pm");
     expect(formatTime12h("09:05")).toBe("9:05 am");
     expect(formatTime12h("00:30")).toBe("12:30 am");
+  });
+});
+
+describe("budgetChoices", () => {
+  // The case a student hit: 160 guests on ₹10,000, where a full meal costs about ₹20,000.
+  const tight = { headcount: 160, budget: 10000, vegShare: 0.4 };
+
+  it("offers plans within budget when a full meal for everyone does not fit", () => {
+    const { coversEveryone, choices } = budgetChoices(tight);
+    expect(coversEveryone).toBe(false);
+    const within = choices.filter((choice) => choice.id !== "full");
+    expect(within.length).toBeGreaterThanOrEqual(2);
+    for (const choice of within) {
+      expect(choice.fitsBudget).toBe(true);
+      expect(choice.total).toBeLessThanOrEqual(tight.budget);
+    }
+  });
+
+  it("gives every guest a snack in the snacks plan", () => {
+    const snacks = budgetChoices(tight).choices.find((choice) => choice.id === "snacks");
+    expect(snacks?.guestsFed).toBeGreaterThanOrEqual(tight.headcount);
+    expect(snacks?.mealGuests).toBe(0);
+  });
+
+  it("feeds a full meal to as many guests as the budget allows in the partial plan", () => {
+    const partial = budgetChoices(tight).choices.find((choice) => choice.id === "partial");
+    expect(partial).toBeDefined();
+    expect(partial!.mealGuests).toBeGreaterThan(0);
+    expect(partial!.mealGuests).toBeLessThan(tight.headcount);
+    expect(computeBill(partial!.lines).servings).toBeGreaterThanOrEqual(partial!.mealGuests);
+  });
+
+  it("feeds everyone in the meals-and-snacks plan", () => {
+    const mix = budgetChoices({ ...tight, budget: 15000 }).choices.find(
+      (choice) => choice.id === "mix",
+    );
+    expect(mix).toBeDefined();
+    expect(mix!.fitsBudget).toBe(true);
+    expect(mix!.guestsFed).toBeGreaterThanOrEqual(tight.headcount);
+  });
+
+  it("still shows what a full meal would cost, marked over budget", () => {
+    const full = budgetChoices(tight).choices.find((choice) => choice.id === "full");
+    expect(full?.fitsBudget).toBe(false);
+    expect(full?.total).toBe(cheapestFullMealCost(tight));
+  });
+
+  it("returns the single full plan when the budget covers everyone", () => {
+    const { coversEveryone, choices } = budgetChoices({ ...tight, budget: 60000 });
+    expect(coversEveryone).toBe(true);
+    expect(choices.map((choice) => choice.id)).toEqual(["full"]);
+  });
+});
+
+describe("suggestCuts", () => {
+  const lines = optimizeMenu({ headcount: 160, budget: 10000, vegShare: 0.4 }).lines;
+  const total = computeBill(lines).total;
+
+  it("suggests nothing when the order is within budget", () => {
+    expect(suggestCuts(lines, total)).toEqual([]);
+  });
+
+  it("reports exact savings, and a change that fixes it really does", () => {
+    const budget = total - 2000;
+    const cuts = suggestCuts(lines, budget);
+    expect(cuts.length).toBeGreaterThan(0);
+    for (const cut of cuts) {
+      const after = lines.map((line) =>
+        line.menuItemId === cut.menuItemId ? { ...line, quantity: cut.toQuantity } : line,
+      );
+      expect(total - computeBill(after).total).toBe(cut.saves);
+      if (cut.fixesIt) expect(computeBill(after).total).toBeLessThanOrEqual(budget);
+    }
+    expect(cuts[0].fixesIt).toBe(true);
   });
 });
