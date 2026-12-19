@@ -10,10 +10,11 @@ import { useHydrated } from "@/lib/use-hydrated";
 import { celebrate } from "@/lib/confetti";
 import { cn } from "@/lib/cn";
 
-const AUTO_PLAY_MS = 9000;
+/** Time on each step once its element is on screen. */
+const AUTO_PLAY_MS = 3000;
 const SPOTLIGHT_POLL_MS = 150;
-/** Long enough for a live Gemini answer on the Scene-to-Plate step. */
-const SPOTLIGHT_GIVE_UP_MS = 15_000;
+/** Covers a live Gemini answer; the API itself falls back to offline matching after 6 s. */
+const SPOTLIGHT_GIVE_UP_MS = 7000;
 const ACTIVE_ATTRIBUTE = "data-demo-active";
 /** Breathing room around the spotlight outline. */
 const SCROLL_MARGIN = 16;
@@ -30,25 +31,28 @@ const findVisible = (target: string) =>
   );
 
 /**
- * Scrolls so the element sits in the visible gap between the sticky header and the demo bar:
- * centred when it fits, top-aligned when it is taller than the gap (ISSUE-029).
+ * Scrolls the element into the space below the sticky header: centred when it fits, top-aligned
+ * when it is taller. The demo card only shortens that space when it actually sits beside the
+ * element (on wide screens it usually sits in the empty margin) (ISSUE-029, ISSUE-031).
  */
-const scrollIntoGap = (element: HTMLElement, bar: HTMLElement | null) => {
+const scrollIntoView = (element: HTMLElement, card: HTMLElement | null) => {
   const headerBottom =
     document.querySelector("header")?.getBoundingClientRect().bottom ?? FALLBACK_HEADER_HEIGHT;
-  const gapTop = headerBottom + SCROLL_MARGIN;
-  const gapBottom = (bar?.getBoundingClientRect().top ?? window.innerHeight) - SCROLL_MARGIN;
-  const gap = gapBottom - gapTop;
   const box = element.getBoundingClientRect();
+  const cardBox = card?.getBoundingClientRect();
+  const cardOverlaps = cardBox && cardBox.left < box.right && cardBox.right > box.left;
+  const gapTop = headerBottom + SCROLL_MARGIN;
+  const gapBottom = (cardOverlaps ? cardBox.top : window.innerHeight) - SCROLL_MARGIN;
+  const gap = gapBottom - gapTop;
   const centring = box.height < gap ? (gap - box.height) / 2 : 0;
   const top = box.top + window.scrollY - gapTop - centring;
   window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
 };
 
-/** The caption bar of the guided demo: opens each step's page and spotlights one element. */
+/** The guided demo's explainer card: opens each step's page and spotlights one element. */
 export const DemoBar = () => {
   const router = useRouter();
-  const barRef = useRef<HTMLElement>(null);
+  const cardRef = useRef<HTMLElement>(null);
   const isHydrated = useHydrated(useDemo);
   const isActive = useDemo((state) => state.isActive);
   const stepIndex = useDemo((state) => state.stepIndex);
@@ -88,7 +92,7 @@ export const DemoBar = () => {
         clearInterval(timer);
         spotlighted = element;
         element.setAttribute(ACTIVE_ATTRIBUTE, "");
-        scrollIntoGap(element, barRef.current);
+        scrollIntoView(element, cardRef.current);
         setSettledStep(stepIndex);
       } else if (Date.now() - startedAt > SPOTLIGHT_GIVE_UP_MS) {
         clearInterval(timer);
@@ -103,7 +107,7 @@ export const DemoBar = () => {
   }, [isOn, step, stepIndex, router]);
 
   // Auto-play counts from the moment the step's element is on screen, not from the click, so a
-  // slow page (or a live AI answer) still gets its full time.
+  // slow page (or a live AI answer) is never skipped.
   useEffect(() => {
     if (!isOn || !isAutoPlay || !isStepReady) return;
     const timer = setTimeout(() => {
@@ -139,11 +143,25 @@ export const DemoBar = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOn, isLast, next, previous, stop]);
 
+  const playButton = (
+    <IconButton
+      label={isAutoPlay ? "Pause auto-play" : "Auto-play"}
+      onClick={toggleAutoPlay}
+      pressed={isAutoPlay}
+    >
+      {isAutoPlay ? <Pause className="size-4" /> : <Play className="size-4" />}
+    </IconButton>
+  );
+  const backButton = (
+    <IconButton label="Previous step" onClick={previous} disabled={stepIndex === 0}>
+      <ChevronLeft className="size-4" />
+    </IconButton>
+  );
   const nextButton = (
     <button
       type="button"
       onClick={isLast ? finish : next}
-      className="inline-flex h-9 items-center gap-1 rounded-lg bg-brand-strong px-4 text-sm font-bold transition-transform active:scale-[0.97]"
+      className="inline-flex h-9 flex-1 items-center justify-center gap-1 rounded-lg bg-brand-strong px-4 text-sm font-bold transition-transform active:scale-[0.97]"
     >
       {isLast ? "Finish" : "Next"} {!isLast && <ChevronRight className="size-4" />}
     </button>
@@ -153,33 +171,31 @@ export const DemoBar = () => {
     <AnimatePresence>
       {isOn && (
         <>
-          {/* Room at the end of the page, so the last element can scroll above the bar. */}
-          <div aria-hidden className={cn("print:hidden", isMinimised ? "h-20" : "h-48 sm:h-36")} />
+          {/* Room at the end of the page, so the last element can scroll clear of the card. */}
+          <div aria-hidden className={cn("print:hidden", isMinimised ? "h-20" : "h-56 sm:h-24")} />
           <motion.aside
-            ref={barRef}
-            key="demo-bar"
+            ref={cardRef}
+            key="demo-card"
             role="region"
             aria-label="Guided demo"
-            initial={{ y: 40, opacity: 0 }}
+            initial={{ y: 24, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 40, opacity: 0 }}
+            exit={{ y: 24, opacity: 0 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className={cn(
-              "fixed bottom-3 z-50 rounded-2xl bg-ink text-white shadow-lift ring-1 ring-white/10 sm:bottom-4 print:hidden",
+              "fixed z-50 rounded-2xl bg-ink text-white shadow-lift ring-1 ring-white/10 print:hidden",
               isMinimised
-                ? "right-3 flex items-center gap-2 p-2 sm:right-4"
-                : "inset-x-3 mx-auto max-w-4xl px-4 pt-2 pb-3",
+                ? "right-3 bottom-3 flex w-64 items-center gap-2 p-2 sm:right-5 sm:bottom-5"
+                : "inset-x-3 bottom-3 p-4 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[23rem]",
             )}
           >
             {isMinimised ? (
               <>
-                <span className="px-2 text-sm font-bold tabular-nums">
+                <span className="pl-1.5 text-sm font-bold tabular-nums">
                   {stepIndex + 1}
-                  <span className="text-white/50"> / {DEMO_STEPS.length}</span>
+                  <span className="text-white/50">/{DEMO_STEPS.length}</span>
                 </span>
-                <IconButton label="Previous step" onClick={previous} disabled={stepIndex === 0}>
-                  <ChevronLeft className="size-4" />
-                </IconButton>
+                {playButton}
                 {nextButton}
                 <IconButton label="Show captions" onClick={() => setIsMinimised(false)}>
                   <Maximize2 className="size-4" />
@@ -187,7 +203,36 @@ export const DemoBar = () => {
               </>
             ) : (
               <>
-                <div className="flex gap-1" role="group" aria-label="Demo steps">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-bold tracking-wider text-brand uppercase">
+                    {step.module} · {stepIndex + 1} of {DEMO_STEPS.length}
+                  </p>
+                  <div className="-mr-1.5 flex">
+                    <GhostButton label="Hide captions" onClick={() => setIsMinimised(true)}>
+                      <Minimize2 className="size-3.5" />
+                    </GhostButton>
+                    <GhostButton label="Exit demo" onClick={stop}>
+                      <X className="size-4" />
+                    </GhostButton>
+                  </div>
+                </div>
+
+                <div className="min-h-[5.5rem]" aria-live="polite">
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                      key={step.id}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <p className="text-base leading-snug font-extrabold">{step.title}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-white/70">{step.caption}</p>
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+
+                <div className="mt-3 flex gap-1" role="group" aria-label="Demo steps">
                   {DEMO_STEPS.map((entry, index) => (
                     <button
                       key={entry.id}
@@ -199,59 +244,27 @@ export const DemoBar = () => {
                     >
                       <span
                         className={cn(
-                          "block h-1 rounded-pill transition-colors",
+                          "block h-1 overflow-hidden rounded-pill transition-colors",
                           index < stepIndex && "bg-brand",
-                          index === stepIndex && "bg-white",
                           index > stepIndex && "bg-white/20 group-hover:bg-white/40",
+                          index === stepIndex && "bg-white/30",
                         )}
-                      />
+                      >
+                        {index === stepIndex && (
+                          <StepProgress
+                            key={`${stepIndex}-${isAutoPlay && isStepReady}`}
+                            isRunning={isAutoPlay && isStepReady}
+                          />
+                        )}
+                      </span>
                     </button>
                   ))}
                 </div>
 
-                <div className="mt-1 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-                  <div className="min-w-0 flex-1" aria-live="polite">
-                    <AnimatePresence mode="wait" initial={false}>
-                      <motion.div
-                        key={step.id}
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.2 }}
-                      >
-                        <p className="text-sm leading-snug font-extrabold sm:text-base">
-                          <span className="mr-2 text-[11px] font-bold tracking-wider text-brand uppercase">
-                            {stepIndex + 1}/{DEMO_STEPS.length} · {step.module}
-                          </span>
-                          {step.title}
-                        </p>
-                        <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-white/70 sm:text-sm">
-                          {step.caption}
-                        </p>
-                      </motion.div>
-                    </AnimatePresence>
-                  </div>
-
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    <IconButton
-                      label={isAutoPlay ? "Pause auto-play" : "Auto-play"}
-                      onClick={toggleAutoPlay}
-                      pressed={isAutoPlay}
-                    >
-                      {isAutoPlay ? <Pause className="size-4" /> : <Play className="size-4" />}
-                    </IconButton>
-                    <IconButton label="Previous step" onClick={previous} disabled={stepIndex === 0}>
-                      <ChevronLeft className="size-4" />
-                    </IconButton>
-                    {nextButton}
-                    <span className="mx-0.5 h-6 w-px bg-white/15" aria-hidden />
-                    <IconButton label="Hide captions" onClick={() => setIsMinimised(true)}>
-                      <Minimize2 className="size-4" />
-                    </IconButton>
-                    <IconButton label="Exit demo" onClick={stop}>
-                      <X className="size-4" />
-                    </IconButton>
-                  </div>
+                <div className="mt-2 flex items-center gap-2">
+                  {playButton}
+                  {backButton}
+                  {nextButton}
                 </div>
               </>
             )}
@@ -261,6 +274,16 @@ export const DemoBar = () => {
     </AnimatePresence>
   );
 };
+
+/** Fills the current step's segment over the auto-play time, so the countdown is visible. */
+const StepProgress = ({ isRunning }: { isRunning: boolean }) => (
+  <motion.span
+    className="block h-full origin-left bg-white"
+    initial={{ scaleX: isRunning ? 0 : 1 }}
+    animate={{ scaleX: 1 }}
+    transition={{ duration: isRunning ? AUTO_PLAY_MS / 1000 : 0, ease: "linear" }}
+  />
+);
 
 const IconButton = ({
   label,
@@ -286,6 +309,26 @@ const IconButton = ({
       "grid size-9 shrink-0 place-items-center rounded-lg text-white/80 ring-1 ring-white/20 hover:bg-white/10 hover:text-white disabled:opacity-40",
       pressed && "bg-white/15 text-white",
     )}
+  >
+    {children}
+  </button>
+);
+
+const GhostButton = ({
+  label,
+  onClick,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  children: ReactNode;
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    aria-label={label}
+    title={label}
+    className="grid size-7 place-items-center rounded-md text-white/55 hover:bg-white/10 hover:text-white"
   >
     {children}
   </button>

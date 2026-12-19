@@ -245,10 +245,10 @@ const FLOWS = [
       await page.goto(BASE);
       await settle(page, 1500);
       await pointAndClick(page, page.getByRole("button", { name: "Start guided demo" }));
-      await sleep(1500);
-      await pointAndClick(page, page.getByRole("button", { name: "Auto-play" }));
-      // 12 steps, 9 s each, then the finish.
-      await sleep(12 * 9000 + 2000);
+      // The demo plays on its own (3 s a step once each step has loaded) and stops on the last
+      // step, where the Next button turns into Finish.
+      await page.getByRole("button", { name: "Finish" }).waitFor({ timeout: 120_000 });
+      await sleep(3500);
     },
   },
 ];

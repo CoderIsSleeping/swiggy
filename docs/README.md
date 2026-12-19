@@ -45,7 +45,7 @@ Desktop shots are 1440 × 900 at 2× (2880 × 1800 PNG). Phone shots are 390 × 
 | `fest-desk.mp4` | 33 s | Fit my budget → send to the faculty advisor → approve on the approver page → place order (confetti) → delivery waves → GST invoice |
 | `treat-planner.mp4` | 24 s | Budget slider re-ranks places live → simulated friends vote, bars race → off-peak heatmap |
 | `scene-to-plate.mp4` | 19 s | Type "Squid Game marathon" → AI reading, matching dishes and Instamart kits |
-| `guided-demo-full.mp4` | 1 min 57 s | The whole 12-step guided demo on auto-play. **Backup for the pitch if the Wi-Fi or the laptop fails.** |
+| `guided-demo-full.mp4` | 1 min 57 s | The whole 12-step guided demo (recorded at the old 9 s pace; re-run `npm run deck` for the 3 s version). **Backup for the pitch if the Wi-Fi or the laptop fails.** |
 
 ## Notes for the deck
 

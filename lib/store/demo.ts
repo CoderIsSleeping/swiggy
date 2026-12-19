@@ -23,7 +23,8 @@ export const useDemo = create<DemoState>()(
       isActive: false,
       stepIndex: 0,
       isAutoPlay: false,
-      start: () => set({ isActive: true, stepIndex: 0, isAutoPlay: false }),
+      // Plays on its own from the start; the presenter can pause at any step.
+      start: () => set({ isActive: true, stepIndex: 0, isAutoPlay: true }),
       goTo: (index) => set({ stepIndex: clampStep(index) }),
       next: () => set(({ stepIndex }) => ({ stepIndex: clampStep(stepIndex + 1) })),
       previous: () => set(({ stepIndex }) => ({ stepIndex: clampStep(stepIndex - 1) })),

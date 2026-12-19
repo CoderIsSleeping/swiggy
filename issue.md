@@ -21,6 +21,15 @@ Copy this block to the top of the log:
 
 ## Log
 
+### ISSUE-031: "Auto demo doesn't work": it started paused and was slow
+- **Date:** 2026-12-19
+- **Area:** ui
+- **Status:** fixed
+- **Symptom:** On the deployed site the guided demo sat on step 1 until someone pressed the small ▶ button, which the minimised pill did not even have. Once playing, each step took 9 s (15 s on Scene-to-Plate). The full-width bottom bar still sat over the page.
+- **Cause:** `start()` set `isAutoPlay: false`, so "auto" needed an extra click nobody saw. The 9 s pace was chosen for reading captions aloud, not for a self-running demo.
+- **Fix:** The demo plays on its own from the first step, 3 s per step counted from when the step's element is on screen (Scene waits up to 7 s for the AI answer), and stops on the last step. The explainer is now a card in the bottom-right corner (full width on phones) with a countdown in the current progress segment; play/pause is in the minimised pill too. Targets only make room for the card when it actually sits beside them. Whole demo ≈ 37 s, checked at 1536×650, 1920×900 and 390×844.
+- **Lesson:** A feature called "auto" must work with zero clicks.
+
 ### ISSUE-030: Treat Planner banner hid the top of the setup form
 - **Date:** 2026-12-19
 - **Area:** treat-planner

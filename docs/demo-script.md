@@ -1,6 +1,6 @@
 # Live demo script
 
-About **3 minutes** at a relaxed pace. Click **Demo** in the header (or **Watch the guided demo** on the home page). The caption bar at the bottom shows each step; press **→** to go on, **←** to go back, **Esc** to leave. You can also press the **▶ play** button (9 seconds a step, counted from when the step has loaded) and just talk over it. The **shrink** button turns the bar into a small "4 / 12 · Next" pill, so the whole screen is visible.
+About **40 seconds** on auto-play, or about 3 minutes if you step through it yourself. Click **Demo** in the header (or **Watch the guided demo** on the home page): it plays on its own, 3 seconds a step, with the explainer card in the bottom-right corner. Press **⏸** to stop on a step and talk, **→** / **←** to move, **Esc** to leave. The **shrink** button turns the card into a small "4/12 · Next" pill.
 
 The demo resets the mock data when it starts, so you can run it as many times as you like.
 
