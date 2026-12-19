@@ -21,6 +21,96 @@ Copy this block to the top of the log:
 
 ## Log
 
+### ISSUE-017: Issue entries 008 to 014 were never saved
+- **Date:** 2026-12-19
+- **Area:** other
+- **Status:** fixed
+- **Symptom:** The Milestone 4 and 5 notes link to ISSUE-008 to ISSUE-014, but `issue.md` stopped at ISSUE-007.
+- **Cause:** The entries were drafted during those milestones but the edit to `issue.md` never landed before the commits.
+- **Fix:** Rewrote ISSUE-008 to 014 below from the milestone notes during Milestone 6.
+- **Lesson:** Before each milestone commit, check `git diff --stat` includes `issue.md` whenever the milestone notes mention a new issue.
+
+### ISSUE-016: Flag emoji showed as letters on Windows
+- **Date:** 2026-12-19
+- **Area:** scene-to-plate
+- **Status:** fixed
+- **Symptom:** The "Seoul street-stall night" card showed the letters "KR" instead of a Korean flag.
+- **Cause:** Windows has no flag emoji in its system font, so it draws the two regional-indicator letters instead. Most demo laptops run Windows.
+- **Fix:** Used 🥢 instead, and the Gemini prompt now says never to answer with a flag emoji.
+- **Lesson:** Check emoji on Windows, not only on a phone or a Mac.
+
+### ISSUE-015: Ramen search ranked rice dishes above ramen
+- **Date:** 2026-12-19
+- **Area:** scene-to-plate
+- **Status:** fixed
+- **Symptom:** "naruto ramen but make it spicy" showed Bisi Bele Bath and Andhra Meals among the top results, above ramen.
+- **Cause:** `scoreTags` counted every matching tag equally, so any spicy rice comfort dish tied with ramen. Also the typed word "spicy" was put first, pushing out the scene's main flavour.
+- **Fix:** Tags are now ordered most important first and weighted by position (first tag counts most). The scene's main tag stays first; words the user typed come next. The top three are now all ramen. Test added.
+- **Lesson:** Tag matching needs a notion of what matters most, not only how many tags match.
+
+### ISSUE-014: Pages were wider than a phone screen
+- **Date:** 2026-12-19
+- **Area:** ui
+- **Status:** fixed
+- **Symptom:** On a 375 px phone, `/treat` measured 592 px wide and `/fest/technofest-day-1` 585 px, so the page scrolled sideways. `/fest` was 405 px.
+- **Cause:** Grids written as `sm:grid-cols-2` with no base `grid-cols-1`. Below the breakpoint a CSS grid without columns sizes to its widest child. The Milestone 4 mobile check compared `scrollWidth` to the window's `innerWidth`, which grows with the overflow, so it passed.
+- **Fix:** Added `grid-cols-1` to every responsive grid. The check now loads each page in a 375 px iframe and compares against 375.
+- **Lesson:** Every grid with breakpoint columns gets a `grid-cols-1` base. Measure against a fixed width, never against the window.
+
+### ISSUE-013: The Book button could not be reached
+- **Date:** 2026-12-19
+- **Area:** treat-planner
+- **Status:** fixed
+- **Symptom:** On a laptop screen the Book card in the treat sidebar was below the fold and scrolling never revealed it.
+- **Cause:** The sidebar was `position: sticky` and taller than the viewport, so its bottom never scrolled into view.
+- **Fix:** Removed sticky and reordered the sidebar: vote panel, then Book, then the heatmap.
+- **Lesson:** Only make something sticky if it is guaranteed to be shorter than the screen.
+
+### ISSUE-012: Treat page stuck on its skeleton after hot reload
+- **Date:** 2026-12-19
+- **Area:** treat-planner
+- **Status:** fixed
+- **Symptom:** After editing code in dev, the treat page showed its grey loading placeholder forever.
+- **Cause:** Stores are rehydrated once by `StoreHydrator`. Hot reload re-created the store module, so the new store was never rehydrated and `useHydrated` waited forever.
+- **Fix:** `useHydrated(store)` now calls `store.persist.rehydrate()` itself when the store is not hydrated yet.
+- **Lesson:** A component waiting for a one-time global event should be able to trigger it itself.
+
+### ISSUE-011: Treat ranking picked the cheapest place, then an over-budget one
+- **Date:** 2026-12-19
+- **Area:** treat-planner
+- **Status:** fixed
+- **Symptom:** At ₹400 a head, a ₹169 place ranked first. After a first fix, The Ramen Room ranked first while ₹9 over budget. Friday evenings showed every place full.
+- **Cause:** The budget score rewarded cheapness, not fit; the over-budget penalty was too soft; the busy-level model was too pessimistic.
+- **Fix:** Under budget the score is 0.7 + 0.3 × (price ÷ budget), so using the budget well wins. Over budget it drops steeply (0.5 − 3 × overshoot). Busy levels were relaxed. Tests cover all three.
+- **Lesson:** Write the "obvious" ranking cases as tests before tuning weights.
+
+### ISSUE-010: Delivery waves sent most food 50 minutes early
+- **Date:** 2026-12-18
+- **Area:** fest-desk
+- **Status:** fixed
+- **Symptom:** Wave 1 at 12:10 carried 366 servings while later waves were almost empty, so food sat cold.
+- **Cause:** The planner assigned each restaurant whole to the first wave with room.
+- **Fix:** Each restaurant is spread across waves with at least 20 servings per stop (`MIN_SERVINGS_PER_STOP`); small orders go in the last wave.
+- **Lesson:** Look at the actual numbers per wave, not only that the plan was produced.
+
+### ISSUE-009: Build crashed because `persist` did not exist on the server
+- **Date:** 2026-12-18
+- **Area:** build
+- **Status:** fixed
+- **Symptom:** `next build` failed while prerendering the fest pages: cannot read `hasHydrated` of undefined.
+- **Cause:** With `skipHydration`, Zustand's `persist` API is not attached when the store is created on the server.
+- **Fix:** `useHydrated` takes the store and reads `store.persist?` lazily with optional chaining.
+- **Lesson:** Anything that touches browser storage must assume it may run on the server.
+
+### ISSUE-008: "Fit my budget" spent only a quarter of the budget
+- **Date:** 2026-12-18
+- **Area:** fest-desk
+- **Status:** fixed
+- **Symptom:** For a ₹30,000 budget the optimizer picked about ₹7,500 of food.
+- **Cause:** It only minimised cost per serving, so it always chose the cheapest dishes.
+- **Fix:** Added a "Best food" strategy (default) that upgrades dishes while money is left, keeping "Best value" as an option.
+- **Lesson:** "Fits the budget" also means "uses the budget"; say what the optimizer is optimising for.
+
 ### ISSUE-007: "URL data outside of Suspense" warning on restaurant pages
 - **Date:** 2026-12-18
 - **Area:** build

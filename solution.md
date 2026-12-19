@@ -68,15 +68,16 @@ All three share one cart, one wallet view and one design system, so the demo flo
 **Solution flow:**
 
 1. **Type a show, scene or vibe** in natural language, or pick a trending chip.
-2. **AI maps it** to a dish profile (for example Korean fried chicken, spicy, crispy, shared with beer-style drinks), then to:
-   - **Nearby menu items** that match, sorted by price
+2. **AI (Google Gemini) maps it** to a dish profile (for example Korean fried chicken, spicy, crispy, shared with beer-style drinks), then to:
+   - **Nearby menu items** that match, ranked by how well they fit the scene
    - **Instamart DIY kits** (for example Buldak ramen + cheese slice + egg + spring onion) with one-tap add to cart
-3. **Binge box:** pair the dish with snacks for a watch session sized to the number of episodes.
+3. **The whole plate:** one tap adds the best dish plus the best kit to the cart. Voice search and shareable links (`/scene?q=...`) are built in.
 
 **What makes it stand out:**
 - Streaming-style, poster-card UI with smooth transitions
 - "Why this match" explanation chips (spicy, crispy, comfort food)
-- Works offline in the demo: if the AI call fails, a curated mapping takes over silently
+- Works offline in the demo: if there is no key, or Gemini is slow or fails, a curated library of 17 scenes answers instantly, and the page says which one answered
+- Safe by design: Gemini can only pick from our fixed list of food tags, so a strange or manipulated answer can only change which of our own dishes are shown
 
 **How it solves the pain:** turns a vague craving into an orderable basket in two taps, and opens a new discovery path for Instamart.
 

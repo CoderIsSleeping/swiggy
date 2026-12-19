@@ -21,7 +21,7 @@
 | UI primitives | **Radix UI** (dialog, sheet, slider, tabs) | Accessible building blocks, we style them |
 | Icons | **Lucide** | Clean, consistent |
 | Charts | **Recharts** | Budget meter, heatmap, impact dashboard |
-| AI | **Claude API** via a Next.js route handler | Scene-to-Plate mapping; key stays on the server |
+| AI | **Google Gemini API** (free tier) via a Next.js route handler | Scene-to-Plate mapping; key stays on the server. Changed from Claude in M6 because the team has a free Gemini key |
 | AI fallback | Local keyword + curated mapping in JSON | Demo works with no key and no internet |
 | PDF | **@react-pdf/renderer** | GST invoice download |
 | QR | **qrcode.react** | Share links for fest choices and treat votes |
@@ -89,7 +89,7 @@ Data is themed around one fictional campus so the demo feels real: around 25 res
 - **Fit my budget (Fest Desk):** greedy plus small knapsack over menu items. Inputs: headcount, budget, veg ratio, dietary flags. Output: quantities per item, total, per-head cost, savings. Runs in the browser, instant.
 - **Delivery waves:** split meals into waves capped by kitchen capacity and riders; each wave 20 to 30 minutes apart; animated on a map.
 - **Treat ranking:** score = budget fit × seat availability × rating × off-peak bonus, re-ranked live as the slider moves.
-- **Scene-to-Plate:** server route sends the query to Claude with a strict JSON schema (dish profile, flavours, matching tags). The app then matches tags against local menu and kit data. If the call fails or times out (2.5s), `scene-mapper.ts` uses the curated offline mapping. Responses are cached per query.
+- **Scene-to-Plate:** server route (`app/api/scene/route.ts`) sends the query to Gemini with a strict JSON schema whose tags are an enum of our food tags. The app then matches tags against local menu and kit data. With no key, a 6 s timeout or any error, `lib/scene/offline.ts` uses the curated offline mapping. Responses are cached per query and rate-limited per client.
 
 ## 6. Design and motion plan
 
@@ -128,7 +128,7 @@ Priority order if time runs short: demo mode → approver view → impact dashbo
 | 3 | **Mock data** ✅ | Restaurants, menus, Instamart, kits, one campus; typed loaders |
 | 4 | **Fest Desk** ✅ | Wizard, fit-my-budget, budget meter, approval flow + approver view, waves map, invoice (print to PDF) |
 | 5 | **Treat Planner** ✅ | Setup, ranked matches, slider, heatmap, vote page with QR, booking + split |
-| 6 | **Scene-to-Plate** | Search UI, API route with Claude, offline fallback, kits to cart, voice search |
+| 6 | **Scene-to-Plate** ✅ | Search UI, API route with Gemini, offline fallback, kits to cart, voice search |
 | 7 | **Winning layer** | Guided demo mode, impact dashboard, campus pulse, PWA |
 | 8 | **Polish + QA** | Mobile pass, reduced motion, Lighthouse > 90, no console errors, demo rehearsed 3× |
 | 9 | **Deck support** | Screenshots and short screen recordings in `docs/` for the PPT |
@@ -152,7 +152,7 @@ Priority order if time runs short: demo mode → approver view → impact dashbo
 
 ## 11. Open decisions
 
-- Claude API key: do we have one for the live demo, or run on the offline fallback only?
+- ~~AI key for the live demo~~: answered, the team has a free Gemini key (set `GEMINI_API_KEY` in `.env.local`).
 - Hackathon deadline and judging format (live demo, video, or both)
 - Team name and member names for the README and deck
 - Real campus name or fictional one

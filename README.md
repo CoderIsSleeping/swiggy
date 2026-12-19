@@ -27,7 +27,7 @@ A Swiggy Hackathon prototype: a student layer on Swiggy, Dineout and Instamart w
 | 3. Mock data + restaurant pages | Done ([notes](milestones/milestone3.md)) |
 | 4. Fest Desk | Done ([notes](milestones/milestone4.md)) |
 | 5. Treat Planner | Done ([notes](milestones/milestone5.md)) |
-| 6. Scene-to-Plate | Next |
+| 6. Scene-to-Plate | Done ([notes](milestones/milestone6.md)) |
 | 7 to 9 | See [PLAN.md](PLAN.md) |
 
 ## Running locally
@@ -38,6 +38,16 @@ Needs Node.js 20.9 or newer.
 npm install
 npm run dev        # http://localhost:3000
 ```
+
+### Optional: live AI for Scene-to-Plate
+
+Scene-to-Plate works without any key, using a built-in offline matcher. To let Google Gemini read any scene:
+
+1. Get a free key at https://aistudio.google.com/apikey
+2. Copy `.env.example` to `.env.local` and set `GEMINI_API_KEY=...`
+3. Restart `npm run dev`. Results then say "Read by Gemini".
+
+`.env.local` is git-ignored, and the key is only used on the server. On Vercel, add `GEMINI_API_KEY` under Project Settings → Environment Variables.
 
 Other scripts:
 
@@ -50,7 +60,7 @@ Other scripts:
 
 ## Tech
 
-Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Motion, Zustand, Radix UI, Lucide icons, Vitest.
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Motion, Zustand, Radix UI, Lucide icons, Vitest, Google Gemini API (optional).
 
 ## Project layout
 

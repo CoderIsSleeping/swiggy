@@ -71,9 +71,15 @@ export const getKitPrice = (kit: Kit): number =>
 
 /* ---------- Tag matching (used by Scene-to-Plate) ---------- */
 
-/** How many of the wanted tags an item has. Higher is a better match. */
+/**
+ * How well an item matches the wanted tags. Tags are listed most important first, so the
+ * first tag is worth the most: for [japanese, spicy, rice] a spicy ramen beats a spicy rice dish.
+ */
 export const scoreTags = (itemTags: readonly FoodTag[], wanted: readonly FoodTag[]): number =>
-  wanted.filter((tag) => itemTags.includes(tag)).length;
+  wanted.reduce(
+    (score, tag, index) => (itemTags.includes(tag) ? score + wanted.length - index : score),
+    0,
+  );
 
 export const findMenuItemsByTags = (wanted: FoodTag[], limit = 8): MenuItem[] =>
   MENU_ITEMS.map((item) => ({ item, score: scoreTags(item.tags, wanted) }))
