@@ -29,7 +29,8 @@ A Swiggy Hackathon prototype: a student layer on Swiggy, Dineout and Instamart w
 | 5. Treat Planner | Done ([notes](milestones/milestone5.md)) |
 | 6. Scene-to-Plate | Done ([notes](milestones/milestone6.md)) |
 | 7. Winning layer (guided demo, impact, pulse, PWA) | Done ([notes](milestones/milestone7.md)) |
-| 8 to 9 | See [PLAN.md](PLAN.md) |
+| 8. Polish + QA (accessibility, speed, reduced motion, error pages) | Done ([notes](milestones/milestone8.md)) |
+| 9 | See [PLAN.md](PLAN.md) |
 
 ## Running locally
 

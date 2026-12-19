@@ -84,12 +84,14 @@ export const VotePanel = ({ treat }: { treat: Treat }) => {
             {voterCount} of {friends} friends voted
           </p>
         </div>
-        <div
-          className="rounded-xl bg-white p-1.5 ring-1 ring-line"
-          aria-label="QR code for the vote link"
-        >
+        <div className="rounded-xl bg-white p-1.5 ring-1 ring-line">
           {origin ? (
-            <QRCodeSVG value={voteUrl} size={72} fgColor="#02060c" />
+            <QRCodeSVG
+              value={voteUrl}
+              size={72}
+              fgColor="#02060c"
+              title="QR code for the vote link"
+            />
           ) : (
             <div className="size-[72px]" />
           )}

@@ -10,7 +10,7 @@ export default function RestaurantNotFound() {
       <p className="mt-2 text-ink-muted">It may have moved, or the link is wrong.</p>
       <Link
         href="/"
-        className="mt-6 inline-flex h-11 items-center rounded-xl bg-brand px-5 text-sm font-bold text-white"
+        className="mt-6 inline-flex h-11 items-center rounded-xl bg-brand-strong px-5 text-sm font-bold text-white"
       >
         See restaurants near you
       </Link>

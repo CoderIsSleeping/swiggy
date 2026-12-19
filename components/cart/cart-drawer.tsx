@@ -37,7 +37,7 @@ export const CartDrawer = () => {
     >
       {itemCount === 0 ? (
         <div className="flex flex-col items-center py-16 text-center">
-          <span className="grid size-16 place-items-center rounded-full bg-brand-soft text-brand">
+          <span className="grid size-16 place-items-center rounded-full bg-brand-soft text-brand-ink">
             <ShoppingBag className="size-7" />
           </span>
           <p className="mt-4 font-bold">Your cart is empty</p>

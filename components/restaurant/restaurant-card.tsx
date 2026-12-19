@@ -31,7 +31,7 @@ export const RestaurantCard = ({ restaurant }: { restaurant: Restaurant }) => (
         <div className="absolute top-3 left-3 flex flex-wrap gap-1">
           {restaurant.isStudentFavourite && (
             <span className="inline-flex items-center gap-1 rounded-pill bg-white/90 px-2 py-0.5 text-[11px] font-bold text-ink">
-              <GraduationCap className="size-3 text-brand" /> Student fave
+              <GraduationCap className="size-3 text-brand-ink" /> Student fave
             </span>
           )}
           {restaurant.isLateNight && (

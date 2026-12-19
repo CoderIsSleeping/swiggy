@@ -111,7 +111,7 @@ export const ImpactDashboard = () => {
                 <div key={slider.key}>
                   <label htmlFor={id} className="mb-2 flex justify-between text-sm font-bold">
                     {slider.label}
-                    <span className="text-brand tabular-nums">
+                    <span className="text-brand-ink tabular-nums">
                       {slider.format(inputs[slider.key])}
                     </span>
                   </label>
@@ -189,7 +189,7 @@ export const ImpactDashboard = () => {
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {tiles.map(({ icon: Icon, label, value, format }) => (
             <div key={label} className="rounded-card bg-surface p-5 ring-1 ring-line">
-              <Icon className="size-5 text-brand" />
+              <Icon className="size-5 text-brand-ink" />
               <p className="mt-3 text-3xl font-extrabold tracking-tight tabular-nums">
                 <AnimatedNumber value={value} format={format} />
               </p>

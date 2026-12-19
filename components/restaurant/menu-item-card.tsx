@@ -31,7 +31,7 @@ export const MenuItemCard = ({
       <div className="flex items-center gap-2">
         <VegMark veg={item.veg} />
         {item.isBestseller && (
-          <span className="inline-flex items-center gap-0.5 text-xs font-bold text-brand">
+          <span className="inline-flex items-center gap-0.5 text-xs font-bold text-brand-ink">
             <Star className="size-3 fill-brand" /> Bestseller
           </span>
         )}

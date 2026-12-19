@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { pulseEventAt } from "@/lib/pulse";
+import { cn } from "@/lib/cn";
 
 const TICK_MS = 3200;
 const VISIBLE = 3;
@@ -13,15 +14,16 @@ export const CampusPulse = () => {
   const [head, setHead] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [ordersToday, setOrdersToday] = useState(1284);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || prefersReducedMotion) return;
     const timer = setInterval(() => {
       setHead((current) => current + 1);
       setOrdersToday((current) => current + 1 + (current % 3));
     }, TICK_MS);
     return () => clearInterval(timer);
-  }, [isPaused]);
+  }, [isPaused, prefersReducedMotion]);
 
   const events = Array.from({ length: VISIBLE }, (_, offset) => pulseEventAt(head + offset));
 
@@ -31,6 +33,8 @@ export const CampusPulse = () => {
       aria-label="Campus pulse, mock live activity"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
+      onFocus={() => setIsPaused(true)}
+      onBlur={() => setIsPaused(false)}
       className="mx-auto max-w-6xl px-4 sm:px-6"
     >
       <div className="grid grid-cols-1 gap-4 rounded-3xl bg-ink p-5 text-white sm:p-6 md:grid-cols-[220px_minmax(0,1fr)] md:items-center">
@@ -55,19 +59,22 @@ export const CampusPulse = () => {
                 key={event.id}
                 layout
                 initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: index === 0 ? 1 : 0.75 - index * 0.2, y: 0 }}
+                animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -24 }}
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               >
                 <Link
                   href={event.href}
-                  className="flex items-center gap-3 rounded-xl bg-white/[0.07] px-3 py-2.5 text-sm transition-colors hover:bg-white/15"
+                  className={cn(
+                    "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors hover:bg-white/15",
+                    index === 0 ? "bg-white/[0.12]" : "bg-white/[0.04] text-white/85",
+                  )}
                 >
                   <span aria-hidden className="text-lg">
                     {event.emoji}
                   </span>
                   <span className="min-w-0 flex-1 truncate">{event.text}</span>
-                  <span className="shrink-0 text-xs text-white/50">
+                  <span className="shrink-0 text-xs text-white/70">
                     {index === 0 ? "just now" : `${index * 2} min ago`}
                   </span>
                 </Link>

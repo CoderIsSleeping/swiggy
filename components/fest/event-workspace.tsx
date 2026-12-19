@@ -36,7 +36,10 @@ export const EventWorkspace = ({ id }: { id: string }) => {
   const isHydrated = useHydrated(useFest);
   const event = useFest((state) => state.events.find((candidate) => candidate.id === id));
 
-  if (!isHydrated) return <WorkspaceSkeleton />;
+  // Demo events exist in the store's starting data, so they render straight away (and are
+  // prerendered); saved changes replace them a moment later. Events created in this browser
+  // only exist after loading saved data, so those wait behind the skeleton.
+  if (!isHydrated && !event) return <WorkspaceSkeleton />;
   if (!event) return <EventNotFound />;
 
   return <Workspace event={event} />;
@@ -59,7 +62,7 @@ const Workspace = ({ event }: { event: FestEvent }) => {
 
       <header className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-bold text-brand">{event.club}</p>
+          <p className="text-sm font-bold text-brand-ink">{event.club}</p>
           <h1 className="mt-0.5 text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">
             {event.name}
           </h1>
@@ -69,6 +72,7 @@ const Workspace = ({ event }: { event: FestEvent }) => {
                 weekday: "short",
                 day: "numeric",
                 month: "short",
+                timeZone: "Asia/Kolkata",
               })}
               , serve at {formatTime12h(event.serveTime)}
             </Meta>
@@ -287,7 +291,7 @@ const EventNotFound = () => (
     </p>
     <Link
       href="/fest"
-      className="mt-6 inline-flex h-11 items-center rounded-xl bg-brand px-5 text-sm font-bold text-white"
+      className="mt-6 inline-flex h-11 items-center rounded-xl bg-brand-strong px-5 text-sm font-bold text-white"
     >
       Go to Fest Desk
     </Link>

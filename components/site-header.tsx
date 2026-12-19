@@ -17,7 +17,7 @@ export const SiteHeader = () => (
           <GraduationCap className="size-5" strokeWidth={2.5} />
         </span>
         <span className="hidden text-lg leading-none font-extrabold tracking-tight min-[400px]:inline">
-          Swiggy<span className="text-brand"> Campus</span>
+          Swiggy<span className="text-brand-ink"> Campus</span>
         </span>
       </Link>
 
@@ -27,7 +27,7 @@ export const SiteHeader = () => (
       >
         <span className="border-b-2 border-ink">North Campus</span>
         <span className="max-w-40 truncate font-normal text-ink-muted">Hostel Block C</span>
-        <ChevronDown className="size-4 text-brand" />
+        <ChevronDown className="size-4 text-brand-ink" />
       </button>
 
       <nav className="ml-auto flex items-center gap-1 sm:gap-4">

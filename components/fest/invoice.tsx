@@ -54,7 +54,7 @@ export const Invoice = ({ id }: { id: string }) => {
         <header className="flex flex-wrap items-start justify-between gap-6 border-b border-line pb-6">
           <div>
             <p className="text-2xl font-extrabold">
-              Swiggy<span className="text-brand"> Campus</span>
+              Swiggy<span className="text-brand-ink"> Campus</span>
             </p>
             <p className="mt-1 text-sm text-ink-muted">Consolidated tax invoice · fest order</p>
             <p className="mt-1 text-xs text-ink-faint">

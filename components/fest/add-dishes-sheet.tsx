@@ -92,7 +92,7 @@ export const AddDishesSheet = ({ isOpen, onOpenChange, headcount, onAdd }: AddDi
                   type="button"
                   onClick={() => add(item.id, item.serves)}
                   aria-label={`Add ${item.name}`}
-                  className="grid size-9 place-items-center rounded-xl bg-brand-soft text-brand transition-transform hover:bg-brand hover:text-white active:scale-90"
+                  className="grid size-9 place-items-center rounded-xl bg-brand-soft text-brand-ink transition-transform hover:bg-brand hover:text-white active:scale-90"
                 >
                   {justAdded === item.id ? (
                     <Check className="size-4" />

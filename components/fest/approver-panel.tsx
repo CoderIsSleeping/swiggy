@@ -77,7 +77,11 @@ export const ApproverPanel = ({ event, bill, isCompact = false }: ApproverPanelP
           ["Per head", formatRupees(Math.round(bill.total / Math.max(1, event.headcount)))],
           [
             "When",
-            `${new Date(event.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}, ${formatTime12h(event.serveTime)}`,
+            `${new Date(event.date).toLocaleDateString("en-IN", {
+              day: "numeric",
+              month: "short",
+              timeZone: "Asia/Kolkata",
+            })}, ${formatTime12h(event.serveTime)}`,
           ],
         ].map(([label, value]) => (
           <div key={label} className="rounded-xl bg-surface-muted px-3 py-2">

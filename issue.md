@@ -21,6 +21,51 @@ Copy this block to the top of the log:
 
 ## Log
 
+### ISSUE-026: The demo fest event showed a skeleton first, so it was slow to paint
+- **Date:** 2026-12-19
+- **Area:** fest-desk
+- **Status:** fixed
+- **Symptom:** Mobile Lighthouse LCP 4.1 s on `/fest/technofest-day-1`. The page HTML held only a grey skeleton.
+- **Cause:** The workspace waited for the saved data in localStorage before rendering anything, even for the demo events that already exist in the store's starting data.
+- **Fix:** If the event is in the starting data it renders straight away (and is prerendered); saved edits replace it a moment later. Events created in this browser still wait behind the skeleton. Dates are now formatted in `Asia/Kolkata`, so server and browser print the same text in any timezone. LCP 4.1 s → 0.8 s. Checked that a saved "Approved, 300 guests" version still replaces the demo copy after load.
+- **Lesson:** A loading skeleton is only needed for data that truly is not known at build time.
+
+### ISSUE-025: Orange, grey and green text failed colour contrast
+- **Date:** 2026-12-19
+- **Area:** ui
+- **Status:** fixed
+- **Symptom:** Lighthouse accessibility 86 to 90. Swiggy orange `#ff5200` text on white is 3.25:1, white on orange buttons 3.25:1, our faint grey 3.24:1, veg green 3.11:1, red chips 3.62:1. The minimum for normal text is 4.5:1.
+- **Cause:** Brand colours are made for fills and big headlines, not for 12 to 14 px text.
+- **Fix:** Kept `#ff5200` for fills, the hero and charts. Added `--brand-ink` `#c93f00` for orange text and darkened `--brand-strong` to `#d24400` for white-on-orange buttons. Darkened `--ink-faint` (45% → 58% ink), `--success`/`--veg` to `#0d7350`, `--danger` to `#b8293b`. Campus pulse lines no longer fade their text. Computed each pair before choosing it.
+- **Lesson:** Decide a text colour and a fill colour for every brand hue on day one.
+
+### ISSUE-024: Fading in a card sideways inside a horizontal scroller wiped the LCP
+- **Date:** 2026-12-19
+- **Area:** ui
+- **Status:** fixed
+- **Symptom:** The home page reported no Largest Contentful Paint at all in Chrome (Lighthouse traces showed only `Invalidate` events), so Lighthouse simulated a 4.3 s LCP and scored performance 70.
+- **Cause:** Found by removing sections one by one on the dev server and reading LCP entries with a `PerformanceObserver`. The "Campus deals" cards slid in from `x: 24` inside the horizontally scrolling row. Removing the sideways slide brought the LCP back; a vertical slide in the same row is fine. Our best guess is that moving cards sideways changes the row's scrollable width while the page loads, which makes Chrome throw away its LCP candidates.
+- **Fix:** The offer cards now rise in (`y: 12`) like the category row.
+- **Lesson:** Inside a horizontal scroller, animate on the vertical axis. When Lighthouse LCP looks odd, check the trace for `largestContentfulPaint::Candidate` events.
+
+### ISSUE-023: Scene-to-Plate hero was not in the prerendered HTML
+- **Date:** 2026-12-19
+- **Area:** scene-to-plate
+- **Status:** fixed
+- **Symptom:** Mobile Lighthouse LCP 4.1 s on `/scene` although the page is static.
+- **Cause:** The whole search component called `useSearchParams()`. With Cache Components that makes it request-time, so the static shell only held the empty `<Suspense>` fallback and the hero appeared after JavaScript ran.
+- **Fix:** A tiny `UrlQueryWatcher` child reads `?q=` inside its own `<Suspense>` and triggers the search; the hero and form now prerender. LCP 4.1 s → 0.8 s.
+- **Lesson:** Keep `useSearchParams` in the smallest possible component.
+
+### ISSUE-022: The rotating hero word kept moving the LCP later
+- **Date:** 2026-12-19
+- **Area:** ui
+- **Status:** fixed
+- **Symptom:** After the other fixes, each word of "Order for the whole fest / a birthday treat / …" became a new, larger LCP entry when it rotated in (2.7 s, 4.9 s…).
+- **Cause:** Chrome ignores text at `opacity: 0` when choosing the LCP. Each hidden word was therefore "first painted" when it faded in, and the words are bigger than the paragraph.
+- **Fix:** All words stay mounted in one grid cell; hidden ones sit at `opacity: 0.001`, so they are painted (and counted) on the first frame while staying invisible. LCP is now recorded at first paint.
+- **Lesson:** Anything that animates in from fully transparent above the fold can become the LCP.
+
 ### ISSUE-021: Service worker would not register in the Claude app's browser pane
 - **Date:** 2026-12-19
 - **Area:** build

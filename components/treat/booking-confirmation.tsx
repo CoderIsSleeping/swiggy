@@ -61,7 +61,11 @@ export const BookingConfirmation = ({ treat, booking }: { treat: Treat; booking:
           </dl>
           <div className="text-center">
             <div className="rounded-xl bg-white p-2 ring-1 ring-line">
-              <QRCodeSVG value={`SWIGGY-DINEOUT:${booking.reference}`} size={96} />
+              <QRCodeSVG
+                value={`SWIGGY-DINEOUT:${booking.reference}`}
+                size={96}
+                title={`Booking QR code, reference ${booking.reference}`}
+              />
             </div>
             <p className="mt-1 text-xs text-ink-faint">Show at the table</p>
           </div>

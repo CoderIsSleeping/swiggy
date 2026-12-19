@@ -23,7 +23,7 @@ export const ModulePlaceholder = ({ slug }: ModulePlaceholderProps) => {
       </span>
       <h1 className="mt-6 text-3xl font-extrabold tracking-tight">{campusModule.name}</h1>
       <p className="mt-3 text-ink-muted">{campusModule.description}</p>
-      <p className="mt-6 inline-flex rounded-pill bg-brand-soft px-4 py-1.5 text-sm font-semibold text-brand">
+      <p className="mt-6 inline-flex rounded-pill bg-brand-soft px-4 py-1.5 text-sm font-semibold text-brand-ink">
         Being built in Milestone {campusModule.milestone}
       </p>
       <div className="mt-10">

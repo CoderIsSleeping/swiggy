@@ -2,10 +2,10 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
 const VARIANTS = {
-  primary: "bg-brand text-white hover:bg-brand-strong shadow-card",
+  primary: "bg-brand-strong text-white hover:bg-brand-ink shadow-card",
   secondary: "bg-surface text-ink ring-1 ring-line hover:bg-surface-muted",
   ghost: "text-ink-muted hover:bg-surface-muted hover:text-ink",
-  soft: "bg-brand-soft text-brand hover:bg-brand/15",
+  soft: "bg-brand-soft text-brand-ink hover:bg-brand/15",
 } as const;
 
 const SIZES = {

@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 
 const ACTION_META: Record<ApprovalAction, { label: string; icon: typeof Check; tone: string }> = {
   created: { label: "Event created", icon: FilePlus2, tone: "bg-ink text-white" },
-  submitted: { label: "Sent for approval", icon: Send, tone: "bg-brand text-white" },
+  submitted: { label: "Sent for approval", icon: Send, tone: "bg-brand-strong text-white" },
   approved: { label: "Approved", icon: Check, tone: "bg-success text-white" },
   changes: {
     label: "Changes requested",
@@ -15,7 +15,11 @@ const ACTION_META: Record<ApprovalAction, { label: string; icon: typeof Check; t
     tone: "bg-warning text-white",
   },
   rejected: { label: "Rejected", icon: X, tone: "bg-danger text-white" },
-  ordered: { label: "Order placed with restaurants", icon: Truck, tone: "bg-brand text-white" },
+  ordered: {
+    label: "Order placed with restaurants",
+    icon: Truck,
+    tone: "bg-brand-strong text-white",
+  },
 };
 
 const formatStamp = (iso: string) =>
@@ -24,6 +28,8 @@ const formatStamp = (iso: string) =>
     month: "short",
     hour: "numeric",
     minute: "2-digit",
+    // Campus time, so server and browser render the same text in any timezone.
+    timeZone: "Asia/Kolkata",
   });
 
 const NEXT_STEP: Partial<Record<FestStatus, string>> = {

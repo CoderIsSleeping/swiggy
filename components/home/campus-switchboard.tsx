@@ -38,8 +38,8 @@ export const CampusSwitchboard = () => {
               Order food and groceries. Discover the best restaurants nearby.
             </h1>
             <p className="mt-4 max-w-xl text-ink-muted">
-              Switch on <span className="font-bold text-brand">Campus</span> in the header to see
-              fest orders, group treats and Scene-to-Plate.
+              Switch on <span className="font-bold text-brand-ink">Campus</span> in the header to
+              see fest orders, group treats and Scene-to-Plate.
             </p>
           </div>
         </motion.section>

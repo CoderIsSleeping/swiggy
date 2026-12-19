@@ -204,7 +204,7 @@ export const DemoBar = () => {
                 <button
                   type="button"
                   onClick={isLast ? finish : next}
-                  className="inline-flex h-9 items-center gap-1 rounded-lg bg-brand px-4 text-sm font-bold transition-transform active:scale-[0.97]"
+                  className="inline-flex h-9 items-center gap-1 rounded-lg bg-brand-strong px-4 text-sm font-bold transition-transform active:scale-[0.97]"
                 >
                   {isLast ? "Finish" : "Next"} {!isLast && <ChevronRight className="size-4" />}
                 </button>

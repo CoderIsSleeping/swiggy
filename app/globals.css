@@ -7,28 +7,31 @@
  */
 :root {
   --brand: #ff5200;
-  --brand-strong: #e64a00;
+  /* Darker oranges for text and for white-on-orange buttons: #ff5200 on white is only 3.25:1. */
+  --brand-strong: #d24400;
+  --brand-ink: #c93f00;
   --brand-soft: #fff1ea;
 
   --ink: #02060c;
   --ink-muted: rgba(2, 6, 12, 0.6);
-  --ink-faint: rgba(2, 6, 12, 0.45);
+  --ink-faint: rgba(2, 6, 12, 0.58);
 
   --surface: #ffffff;
   --surface-muted: #f0f0f5;
   --surface-warm: #fff8f3;
   --line: rgba(2, 6, 12, 0.1);
 
-  --veg: #1ba672;
+  --veg: #0d7350;
   --nonveg: #e43b4f;
-  --success: #1ba672;
+  --success: #0d7350;
   --warning: #f5a623;
-  --danger: #e43b4f;
+  --danger: #b8293b;
 }
 
 @theme inline {
   --color-brand: var(--brand);
   --color-brand-strong: var(--brand-strong);
+  --color-brand-ink: var(--brand-ink);
   --color-brand-soft: var(--brand-soft);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);

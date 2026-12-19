@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Mic, MicOff, Search, Sparkles, X } from "lucide-react";
 import { SceneResults } from "@/components/scene/scene-results";
 import { EXAMPLE_QUERIES, matchOffline } from "@/lib/scene/offline";
@@ -33,13 +33,10 @@ const fetchReading = async (query: string, signal: AbortSignal): Promise<SceneRe
 export const SceneSearch = () => {
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const initialQuery = searchParams.get("q")?.slice(0, MAX_QUERY_LENGTH) ?? "";
-
-  const [query, setQuery] = useState(initialQuery);
-  const [searched, setSearched] = useState(initialQuery);
+  const [query, setQuery] = useState("");
+  const [searched, setSearched] = useState("");
   const [result, setResult] = useState<SceneResponse | null>(null);
-  const [isLoading, setIsLoading] = useState(Boolean(initialQuery));
+  const [isLoading, setIsLoading] = useState(false);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const controllerRef = useRef<AbortController | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -74,26 +71,38 @@ export const SceneSearch = () => {
     [pathname, router, run],
   );
 
-  // A shared link like /scene?q=squid+game searches straight away.
-  useEffect(() => {
-    if (initialQuery) run(initialQuery);
-    return () => controllerRef.current?.abort();
-    // Only on first load; later searches come from the form.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  useEffect(() => () => controllerRef.current?.abort(), []);
 
+  /** Runs a search that arrived in the URL (shared link or guided demo), without pushing it again. */
+  const searchFromUrl = useCallback(
+    (raw: string) => {
+      const text = raw.trim().slice(0, MAX_QUERY_LENGTH);
+      if (!text) return;
+      setQuery(text);
+      setSearched(text);
+      setIsLoading(true);
+      run(text);
+    },
+    [run],
+  );
+
+  const prefersReducedMotion = useReducedMotion();
   useEffect(() => {
+    if (prefersReducedMotion) return;
     const timer = setInterval(
       () => setPlaceholderIndex((index) => (index + 1) % EXAMPLE_QUERIES.length),
       PLACEHOLDER_INTERVAL_MS,
     );
     return () => clearInterval(timer);
-  }, []);
+  }, [prefersReducedMotion]);
 
   const speech = useSpeech(search);
 
   return (
     <div className="pb-20">
+      <Suspense>
+        <UrlQueryWatcher current={searched} onQuery={searchFromUrl} />
+      </Suspense>
       <section className="relative overflow-hidden bg-gradient-to-br from-[#0f9d76] to-[#2bc4a0] text-white">
         <FloatingFood />
         <div className="relative mx-auto max-w-4xl px-4 py-12 text-center sm:px-6 sm:py-16">
@@ -168,7 +177,7 @@ export const SceneSearch = () => {
                   "relative grid size-10 shrink-0 place-items-center rounded-xl transition-colors",
                   speech.isListening
                     ? "bg-danger text-white"
-                    : "text-[#0f9d76] hover:bg-[#0f9d76]/10",
+                    : "text-[#0b7d5e] hover:bg-[#0f9d76]/10",
                 )}
               >
                 {speech.isListening && (
@@ -183,6 +192,7 @@ export const SceneSearch = () => {
             )}
             <button
               type="submit"
+              aria-label="Plate it"
               className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-ink px-4 text-sm font-bold text-white transition-transform active:scale-[0.97] sm:px-5"
             >
               <Sparkles className="size-4" />
@@ -218,6 +228,26 @@ export const SceneSearch = () => {
       </div>
     </div>
   );
+};
+
+/**
+ * Reads ?q= from the URL. It lives in its own Suspense boundary because useSearchParams makes
+ * whatever renders it request-time; keeping it tiny lets the hero and form prerender (ISSUE-023).
+ */
+const UrlQueryWatcher = ({
+  current,
+  onQuery,
+}: {
+  current: string;
+  onQuery: (query: string) => void;
+}) => {
+  const urlQuery = useSearchParams().get("q") ?? "";
+  useEffect(() => {
+    if (urlQuery && urlQuery !== current) onQuery(urlQuery);
+    // Only react to the URL changing, not to searches typed into the form.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlQuery]);
+  return null;
 };
 
 const FOOD_EMOJIS = ["🍜", "🍕", "🍣", "🌮", "🥟", "🍩", "🍛", "🧋"];
@@ -290,7 +320,7 @@ const STEPS = [
 
 const HowItWorks = ({ onTry }: { onTry: (query: string) => void }) => (
   <motion.section
-    initial={{ opacity: 0, y: 12 }}
+    initial={{ y: 12 }}
     animate={{ opacity: 1, y: 0 }}
     exit={{ opacity: 0 }}
     className="py-10"
@@ -299,7 +329,7 @@ const HowItWorks = ({ onTry }: { onTry: (query: string) => void }) => (
       {STEPS.map((step, index) => (
         <motion.li
           key={step.title}
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: index * 0.08 }}
           className="rounded-card bg-surface p-5 ring-1 ring-line"
@@ -316,7 +346,7 @@ const HowItWorks = ({ onTry }: { onTry: (query: string) => void }) => (
       <button
         type="button"
         onClick={() => onTry("Squid Game marathon")}
-        className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0f9d76] hover:underline"
+        className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0b7d5e] hover:underline"
       >
         See an example: Squid Game marathon <ArrowRight className="size-4" />
       </button>

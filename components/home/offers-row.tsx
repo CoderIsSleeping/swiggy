@@ -11,8 +11,8 @@ export const OffersRow = () => (
     {CAMPUS_OFFERS.map((offer, index) => (
       <motion.div
         key={offer.id}
-        initial={{ opacity: 0, x: 24 }}
-        whileInView={{ opacity: 1, x: 0 }}
+        initial={{ opacity: 0, y: 12 }}
+        whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.4, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }}
         className={cn(

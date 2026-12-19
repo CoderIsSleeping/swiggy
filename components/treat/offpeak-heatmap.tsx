@@ -74,7 +74,7 @@ export const OffPeakHeatmap = ({
                         className={cn(
                           "h-7 w-full rounded-md font-bold tabular-nums transition-colors",
                           !cell.hasRoom && "cursor-not-allowed bg-surface-muted text-ink-faint/60",
-                          cell.hasRoom && cell.isOffPeak && "bg-success/85 text-white",
+                          cell.hasRoom && cell.isOffPeak && "bg-success text-white",
                           cell.hasRoom && !cell.isOffPeak && "bg-success/10 text-ink-muted",
                           isSelected && "ring-2 ring-[#7b2ff7] ring-offset-1",
                         )}

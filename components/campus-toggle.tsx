@@ -14,11 +14,12 @@ export const CampusToggle = () => {
       type="button"
       role="switch"
       aria-checked={isCampusMode}
+      aria-label="Campus mode"
       onClick={toggleCampusMode}
       className={cn(
         "flex h-9 items-center gap-2 rounded-pill pr-1 pl-3 text-xs font-extrabold tracking-wide uppercase ring-1 transition-colors duration-300",
         isCampusMode
-          ? "bg-brand text-white ring-brand"
+          ? "bg-brand-strong text-white ring-brand-strong"
           : "bg-surface-muted text-ink-muted ring-line",
       )}
     >

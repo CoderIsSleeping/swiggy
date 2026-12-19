@@ -74,7 +74,7 @@ export const RestaurantGrid = ({ restaurants, campusName }: RestaurantGridProps)
           <button
             type="button"
             onClick={() => setActiveFilters([])}
-            className="mt-2 text-sm font-bold text-brand"
+            className="mt-2 text-sm font-bold text-brand-ink"
           >
             Clear filters
           </button>

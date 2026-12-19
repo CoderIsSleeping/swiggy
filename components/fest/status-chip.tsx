@@ -7,7 +7,7 @@ export const STATUS_META: Record<FestStatus, { label: string; className: string 
   changes: { label: "Changes requested", className: "bg-warning/15 text-[#a86a00]" },
   approved: { label: "Approved", className: "bg-success/10 text-success" },
   rejected: { label: "Rejected", className: "bg-danger/10 text-danger" },
-  ordered: { label: "Order placed", className: "bg-brand-soft text-brand" },
+  ordered: { label: "Order placed", className: "bg-brand-soft text-brand-ink" },
 };
 
 export const StatusChip = ({ status, className }: { status: FestStatus; className?: string }) => (

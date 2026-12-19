@@ -57,7 +57,7 @@ const RestaurantDetails = async ({ params }: { params: Promise<{ slug: string }>
               <span className="text-ink-faint">•</span>
               {formatRupees(restaurant.priceForTwo)} for two
             </p>
-            <p className="mt-1 text-sm font-semibold text-brand">
+            <p className="mt-1 text-sm font-semibold text-brand-ink">
               {restaurant.cuisines.join(", ")}
             </p>
             <div className="mt-3 space-y-1.5 text-sm">
@@ -89,7 +89,7 @@ const RestaurantDetails = async ({ params }: { params: Promise<{ slug: string }>
               icon={<BadgePercent className="size-5" />}
               title={restaurant.offer}
               detail="Applied at checkout"
-              tone="text-brand"
+              tone="text-brand-ink"
             />
           )}
           {restaurant.bulk && (

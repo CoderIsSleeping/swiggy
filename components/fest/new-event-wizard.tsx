@@ -326,7 +326,7 @@ export const NewEventWizard = () => {
             {step === 2 && (
               <>
                 <div className="rounded-3xl bg-surface p-5 ring-1 ring-line">
-                  <p className="text-sm font-bold text-brand">{club}</p>
+                  <p className="text-sm font-bold text-brand-ink">{club}</p>
                   <p className="text-xl font-extrabold">{name}</p>
                   <p className="mt-1 text-sm text-ink-muted">
                     {eventDate &&
@@ -342,7 +342,7 @@ export const NewEventWizard = () => {
 
                 <div className="rounded-3xl bg-gradient-to-br from-brand-soft to-surface-warm p-5">
                   <p className="flex items-center gap-2 font-extrabold">
-                    <Sparkles className="size-4 text-brand" /> Your starting menu
+                    <Sparkles className="size-4 text-brand-ink" /> Your starting menu
                   </p>
                   <p className="text-sm text-ink-muted">
                     Built by Fit my budget. You can change everything on the next screen.

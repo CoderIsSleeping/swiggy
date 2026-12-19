@@ -99,7 +99,7 @@ export const SceneResults = ({ reading, query }: { reading: SceneResponse; query
                 initial={{ opacity: 0, scale: 0.6 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.15 + index * 0.06 }}
-                className="rounded-pill bg-[#0f9d76]/10 px-2.5 py-0.5 text-xs font-bold text-[#0f9d76]"
+                className="rounded-pill bg-[#0f9d76]/10 px-2.5 py-0.5 text-xs font-bold text-[#0b7d5e]"
               >
                 #{tag}
               </motion.li>
@@ -132,7 +132,7 @@ export const SceneResults = ({ reading, query }: { reading: SceneResponse; query
             <button
               type="button"
               onClick={addCombo}
-              className="mt-3 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-brand text-sm font-bold transition-transform active:scale-[0.97]"
+              className="mt-3 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-strong text-sm font-bold transition-transform active:scale-[0.97]"
             >
               {isComboAdded ? <Check className="size-4" /> : <ShoppingBag className="size-4" />}
               {isComboAdded ? "Added to cart" : `Add both · ${formatRupees(comboTotal)}`}

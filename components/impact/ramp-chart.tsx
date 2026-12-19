@@ -19,8 +19,8 @@ export const RampChart = ({ data }: RampChartProps) => {
   const activePoint = active === null ? null : data[active];
 
   return (
-    <figure className="mt-6">
-      <div className="relative" style={{ height: HEIGHT }}>
+    <figure className="mt-6 overflow-x-auto">
+      <div className="relative min-w-[24rem]" style={{ height: HEIGHT }}>
         {Array.from({ length: GRID_STEPS + 1 }, (_, index) => {
           const value = (max / GRID_STEPS) * index;
           return (
@@ -75,7 +75,7 @@ export const RampChart = ({ data }: RampChartProps) => {
           </div>
         )}
       </div>
-      <div className="mt-2 ml-[4.5rem] flex text-[11px] text-ink-faint" aria-hidden>
+      <div className="mt-2 ml-[4.5rem] flex min-w-[19.5rem] text-[11px] text-ink-faint" aria-hidden>
         {data.map((point) => (
           <span key={point.month} className="flex-1 text-center">
             M{point.month}

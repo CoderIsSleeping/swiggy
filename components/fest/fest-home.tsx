@@ -58,7 +58,7 @@ export const FestHome = () => {
           <div className="mt-7 flex flex-wrap gap-3">
             <Link
               href="/fest/new"
-              className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-5 font-bold text-brand shadow-card transition-transform active:scale-[0.97]"
+              className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-5 font-bold text-brand-ink shadow-card transition-transform active:scale-[0.97]"
             >
               <Plus className="size-4" /> Plan a fest order
             </Link>
@@ -85,7 +85,7 @@ export const FestHome = () => {
               <span className="absolute top-4 right-4 text-xs font-extrabold text-ink-faint">
                 0{index + 1}
               </span>
-              <span className="grid size-10 place-items-center rounded-xl bg-brand-soft text-brand">
+              <span className="grid size-10 place-items-center rounded-xl bg-brand-soft text-brand-ink">
                 <Icon className="size-5" />
               </span>
               <p className="mt-3 font-extrabold">{title}</p>
@@ -146,7 +146,7 @@ export const FestHome = () => {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-brand">{event.club}</p>
+                      <p className="text-sm font-bold text-brand-ink">{event.club}</p>
                       <h3 className="mt-0.5 truncate text-lg font-extrabold">{event.name}</h3>
                     </div>
                     <StatusChip status={event.status} />

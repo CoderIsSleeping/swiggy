@@ -43,7 +43,7 @@ export const DemoTally = () => {
   return (
     <section className="rounded-3xl bg-surface p-5 ring-1 ring-line sm:p-7">
       <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight">
-        <MonitorPlay className="size-5 text-brand" /> In this demo so far
+        <MonitorPlay className="size-5 text-brand-ink" /> In this demo so far
       </h2>
       <p className="text-sm text-ink-muted">
         Counted from what has been clicked in this browser. Mock restaurants, real flows.

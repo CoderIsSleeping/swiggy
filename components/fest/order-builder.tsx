@@ -130,7 +130,7 @@ export const OrderBuilder = ({ event, bill, isEditable }: OrderBuilderProps) => 
               >
                 {notes.map((note) => (
                   <li key={note} className="flex gap-2">
-                    <Sparkles className="mt-0.5 size-3.5 shrink-0 text-brand" /> {note}
+                    <Sparkles className="mt-0.5 size-3.5 shrink-0 text-brand-ink" /> {note}
                   </li>
                 ))}
               </motion.ul>
@@ -143,7 +143,8 @@ export const OrderBuilder = ({ event, bill, isEditable }: OrderBuilderProps) => 
         <div className="py-12 text-center">
           <p className="font-bold">No dishes yet</p>
           <p className="mt-1 text-sm text-ink-muted">
-            Tap <span className="font-bold text-brand">Fit my budget</span> or add dishes yourself.
+            Tap <span className="font-bold text-brand-ink">Fit my budget</span> or add dishes
+            yourself.
           </p>
         </div>
       ) : (
