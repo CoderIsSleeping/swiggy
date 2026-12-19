@@ -93,6 +93,30 @@ export const parseGeminiReading = (reply: unknown): SceneReading | null => {
 export class GeminiTimeoutError extends Error {}
 
 /** Calls Gemini. Throws on network errors, timeouts, non-2xx replies and unusable output. */
+/** Lighter model tried once when the main one is overloaded (503) or rate limited (429). */
+export const BACKUP_GEMINI_MODEL = "gemini-2.5-flash-lite";
+const BUSY_STATUSES = new Set([429, 503]);
+
+const callModel = async (model: string, query: string, apiKey: string, signal: AbortSignal) => {
+  try {
+    return await fetch(`${API_BASE}/${encodeURIComponent(model)}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      body: JSON.stringify(buildGeminiRequest(query)),
+      signal,
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "TimeoutError") {
+      throw new GeminiTimeoutError("Gemini took too long");
+    }
+    throw error;
+  }
+};
+
+/**
+ * Calls Gemini. If the free tier is busy, retries once on a lighter model; both attempts share
+ * one deadline. Throws on network errors, timeouts, other non-2xx replies and unusable output.
+ */
 export const askGemini = async ({
   query,
   apiKey,
@@ -104,19 +128,11 @@ export const askGemini = async ({
   model?: string;
   timeoutMs: number;
 }): Promise<SceneReading> => {
-  let response: Response;
-  try {
-    response = await fetch(`${API_BASE}/${encodeURIComponent(model)}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify(buildGeminiRequest(query)),
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-  } catch (error) {
-    if (error instanceof DOMException && error.name === "TimeoutError") {
-      throw new GeminiTimeoutError("Gemini took too long");
-    }
-    throw error;
+  const signal = AbortSignal.timeout(timeoutMs);
+  let response = await callModel(model, query, apiKey, signal);
+  if (BUSY_STATUSES.has(response.status) && model !== BACKUP_GEMINI_MODEL) {
+    console.warn(`[scene] ${model} replied ${response.status}, retrying on ${BACKUP_GEMINI_MODEL}`);
+    response = await callModel(BACKUP_GEMINI_MODEL, query, apiKey, signal);
   }
 
   if (!response.ok) throw new Error(`Gemini replied ${response.status}`);

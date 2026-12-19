@@ -59,16 +59,18 @@ reading.tags ──► findMenuItemsByTags + findKitsByTags (local data) ──�
 - API: empty, non-JSON and too-long queries return 400; a valid query without a key returns the offline reading with `fallbackReason: "no-key"`.
 - Browser: typed search, example chips, shared link (`/scene?q=Squid%20Game%20marathon`), unknown text, and "Add both" (₹279 + ₹378 = ₹657 in the cart).
 - Mobile: `/scene` with and without results fits a 375 px screen.
+- Live Gemini (key set): "Crash Landing on You fried chicken night", "Interstellar space movie night" and "Gilmore Girls cozy autumn" all returned "Read by Gemini" readings; a prompt-injection attempt ("ignore previous instructions…") was treated as a scene.
 
 ## Problems hit
 
 - [ISSUE-015](../issue.md): ramen search ranked rice dishes above ramen. Tags are now weighted by position.
 - [ISSUE-016](../issue.md): flag emoji showed as "KR" on Windows.
 - [ISSUE-017](../issue.md): ISSUE-008 to 014 had never been saved to `issue.md`; restored.
+- [ISSUE-018](../issue.md): treat setup seemed stuck when the name was empty (found right after this milestone).
+- [ISSUE-019](../issue.md): Gemini free tier replied 503; now retries once on gemini-2.5-flash-lite.
 
 ## Limits
 
-- **The live Gemini path is not tested yet:** no key was set while building, so only the offline and fallback paths were run. Add `GEMINI_API_KEY` to `.env.local` and search once to confirm "Read by Gemini".
 - Cache and rate limit live in server memory, so they reset on restart and are per instance on Vercel. Fine for a demo.
 - Voice search needs Chrome or Edge; the mic button hides elsewhere.
 - Search text is sent to Google when a key is set. Results only ever use our mock dishes and kits.

@@ -21,6 +21,24 @@ Copy this block to the top of the log:
 
 ## Log
 
+### ISSUE-019: Gemini free tier replied 503 on the first live search
+- **Date:** 2026-12-19
+- **Area:** scene-to-plate
+- **Status:** fixed
+- **Symptom:** With the key set, the first search fell back to the offline match. The server log said `Gemini replied 503`.
+- **Cause:** Google's free tier for `gemini-2.5-flash` is sometimes overloaded and answers 503 (or 429 when rate limited).
+- **Fix:** On 503 or 429 the route retries once on `gemini-2.5-flash-lite`, inside the same 6 s deadline. The offline fallback still covers anything else.
+- **Lesson:** Free AI tiers are not reliable on stage. Always have a second model and an offline answer.
+
+### ISSUE-018: Treat setup seemed stuck when the name was empty
+- **Date:** 2026-12-19
+- **Area:** treat-planner
+- **Status:** fixed
+- **Symptom:** A teammate filled the form, pressed "Find places" and nothing happened, so they could not move on to choosing a place.
+- **Cause:** The only error message sat under the name box at the top of the form, off screen from the button at the bottom.
+- **Fix:** On submit with no name, the page scrolls to the name box and focuses it, and "Add your name above to continue." appears next to the button. The field is marked `aria-invalid`.
+- **Lesson:** Show a validation error where the user clicked, and move focus to the field that needs fixing.
+
 ### ISSUE-017: Issue entries 008 to 014 were never saved
 - **Date:** 2026-12-19
 - **Area:** other

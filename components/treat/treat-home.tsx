@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, useSyncExternalStore } from "react";
+import { useId, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
@@ -44,6 +44,7 @@ export const TreatHome = () => {
   const [slot, setSlot] = useState<string>("16:00");
   const [vegOnly, setVegOnly] = useState(false);
   const [hostError, setHostError] = useState("");
+  const hostInputRef = useRef<HTMLInputElement>(null);
 
   const days = today ? Array.from({ length: 7 }, (_, offset) => addDays(today, offset)) : [];
   const date = days[dayOffset] ?? "";
@@ -55,6 +56,9 @@ export const TreatHome = () => {
   const submit = () => {
     if (!host.trim()) {
       setHostError("Add your name. Friends see it on the invite.");
+      // The name box is far above the button, so bring it into view and put the cursor in it.
+      hostInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      hostInputRef.current?.focus({ preventScroll: true });
       return;
     }
     const id = createTreat({
@@ -120,7 +124,10 @@ export const TreatHome = () => {
                 Your name
               </label>
               <input
+                ref={hostInputRef}
                 id={ids.host}
+                aria-invalid={Boolean(hostError)}
+                aria-describedby={hostError ? `${ids.host}-error` : undefined}
                 value={host}
                 onChange={(event) => {
                   setHost(event.target.value);
@@ -129,7 +136,11 @@ export const TreatHome = () => {
                 placeholder="e.g. Kabir Rao"
                 className="h-12 w-full rounded-xl bg-surface-muted px-4 outline-none focus:ring-2 focus:ring-[#7b2ff7]"
               />
-              {hostError && <p className="mt-1.5 text-sm text-danger">{hostError}</p>}
+              {hostError && (
+                <p id={`${ids.host}-error`} className="mt-1.5 text-sm text-danger">
+                  {hostError}
+                </p>
+              )}
             </div>
             <div>
               <label htmlFor={ids.guests} className="mb-2 flex justify-between text-sm font-bold">
@@ -236,6 +247,11 @@ export const TreatHome = () => {
             >
               <Sparkles className="size-4" /> Find places
             </Button>
+            {hostError && (
+              <p role="alert" className="w-full text-right text-sm font-semibold text-danger">
+                Add your name above to continue.
+              </p>
+            )}
           </div>
         </section>
 
