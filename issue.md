@@ -21,6 +21,15 @@ Copy this block to the top of the log:
 
 ## Log
 
+### ISSUE-036: Taps sometimes hung for 20 seconds (the service worker held them)
+- **Date:** 2026-12-20
+- **Area:** ui
+- **Status:** fixed
+- **Symptom:** Now and then, opening a restaurant took about 20 s even though Vercel answered every request from its cache in about 0.3 s. In traces, several page-data requests (`?_rsc=`) stayed open for about 20 s and then all finished at the same moment. It only happened from the second visit on, which is why fresh test browsers were usually fast.
+- **Cause:** Our offline service worker (`public/sw.js`) answered every request, including the router's page-data and prefetch requests, network-first with no time limit. When the Wi-Fi stalled for a moment, each request waited for the browser's own network timeout before the worker gave up. It also copied every prefetch into Cache Storage.
+- **Fix:** The worker no longer touches router data requests (`?_rsc` or the `RSC` header); those go straight to the network, as the Next.js router expects. Full page loads are still network-first, but if there is no answer within 3 s and a saved copy exists, it shows the saved copy and refreshes it in the background. The cache was renamed to `swiggy-campus-v2`, so old entries are deleted on update. Checked: 0 of 30 data requests pass through the worker, and offline page loads still open.
+- **Lesson:** A service worker sits in front of every request. Give network-first a timeout, and keep it away from framework data requests unless you fully understand them.
+
 ### ISSUE-035: Proceed to pay did nothing
 - **Date:** 2026-12-20
 - **Area:** ui
