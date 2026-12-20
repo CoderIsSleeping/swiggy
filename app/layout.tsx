@@ -6,6 +6,7 @@ import { StoreHydrator } from "@/components/providers/store-hydrator";
 import { MotionProvider } from "@/components/providers/motion-provider";
 import { DemoBar } from "@/components/demo/demo-bar";
 import { ServiceWorker } from "@/components/providers/service-worker";
+import { NavigationProgress } from "@/components/providers/navigation-progress";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col font-sans">
         <MotionProvider>
           <StoreHydrator />
+          <NavigationProgress />
           <ServiceWorker />
           <SiteHeader />
           <main className="flex-1">{children}</main>

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { LinkPending } from "@/components/ui/link-pending";
 import { BudgetMeter } from "@/components/fest/budget-meter";
 import { OrderBuilder } from "@/components/fest/order-builder";
 import { ApproverPanel } from "@/components/fest/approver-panel";
@@ -210,9 +211,13 @@ const PrimaryAction = ({ event, bill }: { event: FestEvent; bill: Bill }) => {
       return (
         <Link
           href={`/fest/${event.id}/invoice`}
+          // Fetch the whole invoice page as soon as the button shows, so the tap is instant.
+          prefetch
           className="flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-ink text-base font-bold text-white transition-transform active:scale-[0.97]"
         >
-          <FileText className="size-4" /> View GST invoice
+          <LinkPending pending="Opening invoice…">
+            <FileText className="size-4" /> View GST invoice
+          </LinkPending>
         </Link>
       );
     case "rejected":

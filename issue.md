@@ -21,6 +21,24 @@ Copy this block to the top of the log:
 
 ## Log
 
+### ISSUE-035: Proceed to pay did nothing
+- **Date:** 2026-12-20
+- **Area:** ui
+- **Status:** fixed
+- **Symptom:** Adding a burger (or a Scene-to-Plate kit) and tapping Proceed to pay in the cart did nothing, so the demo dead-ended at the most important moment.
+- **Cause:** The button had no handler; checkout was never built.
+- **Fix:** A simulated checkout. Tapping pay shows "Paying…" for about a second (UPI, clearly marked simulated), then the cart becomes a placed order with a number and a live tracker: confirmed → being prepared → out for delivery → delivered, at demo speed (about 18 s in all). The order is kept in the cart store, so closing and reopening the cart shows where it has got to. Done clears it. No money moves anywhere.
+- **Lesson:** In a demo every primary button must lead somewhere, even if what happens behind it is pretend.
+
+### ISSUE-034: Pages felt slow to open, and people tapped twice
+- **Date:** 2026-12-20
+- **Area:** ui
+- **Status:** fixed
+- **Symptom:** Opening a restaurant, Plan a fest order or View GST invoice sometimes took 3 to 5 s with nothing on screen, so the user tapped again.
+- **Cause:** Not the server: every page and page-data request is served from Vercel's cache in about 0.3 s (checked with curl and in a real browser; a click took 0.2 to 0.5 s on a normal CPU). The waits come from the device or the local dev server, which compiles each page on its first visit. With 6× CPU throttling a restaurant took about 2 s, all of it on the phone's main thread. During that time the app showed no sign that the tap had worked.
+- **Fix:** Instant feedback everywhere. A brand-coloured progress bar starts the moment any link is tapped. Every route now has a `loading.tsx` skeleton, so the new page's outline appears at once. The invoice button prefetches the whole invoice page as soon as the order is placed, and shows "Opening invoice…" with a spinner while it opens.
+- **Lesson:** Measure before blaming the server. And the user cannot see your fast backend: they see whether the screen reacted to their tap.
+
 ### ISSUE-033: Fit my budget doubled a student's budget instead of staying inside it
 - **Date:** 2026-12-20
 - **Area:** fest-desk

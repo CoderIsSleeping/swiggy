@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ShoppingBag } from "lucide-react";
+import { LoaderCircle, ShieldCheck, ShoppingBag } from "lucide-react";
+import { OrderTracking } from "@/components/cart/order-tracking";
 import { Sheet } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { VegMark } from "@/components/ui/veg-mark";
@@ -11,6 +13,8 @@ import { formatRupees } from "@/lib/format";
 
 const DELIVERY_FEE = 25;
 const PLATFORM_FEE = 5;
+/** How long the pretend payment takes: long enough to read, short enough not to worry. */
+const SIMULATED_PAYMENT_MS = 1200;
 
 export const CartDrawer = () => {
   const isOpen = useCart((state) => state.isOpen);
@@ -19,23 +23,72 @@ export const CartDrawer = () => {
   const itemCount = useCart(selectItemCount);
   const subtotal = useCart(selectSubtotal);
   const total = subtotal + (itemCount > 0 ? DELIVERY_FEE + PLATFORM_FEE : 0);
+  const order = useCart((state) => state.order);
+  const placeOrder = useCart((state) => state.placeOrder);
+  const dismissOrder = useCart((state) => state.dismissOrder);
+  const [isPaying, setIsPaying] = useState(false);
+  const isShowingOrder = order !== undefined && itemCount === 0;
+
+  const pay = () => {
+    setIsPaying(true);
+    setTimeout(() => {
+      placeOrder(total);
+      setIsPaying(false);
+    }, SIMULATED_PAYMENT_MS);
+  };
+
+  const finish = () => {
+    setOpen(false);
+    dismissOrder();
+  };
+
+  const footer = isShowingOrder ? (
+    <Button size="lg" variant="secondary" className="w-full" onClick={finish}>
+      Done
+    </Button>
+  ) : (
+    itemCount > 0 && (
+      <div>
+        <p className="mb-2 flex items-center justify-center gap-1.5 text-xs text-ink-muted">
+          <ShieldCheck className="size-3.5 text-success" /> UPI · simulated, no money moves
+        </p>
+        <Button
+          size="lg"
+          className="w-full justify-between"
+          onClick={pay}
+          disabled={isPaying}
+          aria-busy={isPaying}
+        >
+          <span>{formatRupees(total)}</span>
+          {isPaying ? (
+            <span className="inline-flex items-center gap-2">
+              <LoaderCircle className="size-4 animate-spin" /> Paying…
+            </span>
+          ) : (
+            <span>Proceed to pay</span>
+          )}
+        </Button>
+      </div>
+    )
+  );
 
   return (
     <Sheet
       isOpen={isOpen}
       onOpenChange={setOpen}
-      title="Your cart"
-      description={itemCount > 0 ? `${itemCount} item${itemCount > 1 ? "s" : ""}` : undefined}
-      footer={
-        itemCount > 0 && (
-          <Button size="lg" className="w-full justify-between">
-            <span>{formatRupees(total)}</span>
-            <span>Proceed to pay</span>
-          </Button>
-        )
+      title={isShowingOrder ? "Your order" : "Your cart"}
+      description={
+        isShowingOrder
+          ? `#${order.id}`
+          : itemCount > 0
+            ? `${itemCount} item${itemCount > 1 ? "s" : ""}`
+            : undefined
       }
+      footer={footer}
     >
-      {itemCount === 0 ? (
+      {isShowingOrder ? (
+        <OrderTracking order={order} />
+      ) : itemCount === 0 ? (
         <div className="flex flex-col items-center py-16 text-center">
           <span className="grid size-16 place-items-center rounded-full bg-brand-soft text-brand-ink">
             <ShoppingBag className="size-7" />
