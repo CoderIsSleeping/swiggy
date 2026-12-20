@@ -1,0 +1,18 @@
+name: Health check
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check the deployed site
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://swiggy-ten-khaki.vercel.app' }}
+        run: curl --fail --silent --show-error --retry 3 --retry-delay 5 --max-time 20 "$SITE_URL/api/health"
